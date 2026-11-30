@@ -148,7 +148,7 @@
   .extra-add { background:var(--card); border:1px solid var(--card-border); border-radius:14px; padding:12px 14px; margin-top:10px; }
   .extra-add .add-row { margin:8px 0 0; }
   .extra-add .add-row input { background:var(--bg); }
-  .mini-tabs { display:flex; gap:6px; }
+  .mini-tabs { display:flex; gap:6px; flex-wrap:wrap; }
   .mini-tab { background:none; border:1px solid var(--card-border); color:var(--muted); font-size:12px; font-weight:600; padding:6px 12px; border-radius:8px; cursor:pointer; }
   .mini-tab.active { background:var(--accent); color:#0f1210; border-color:var(--accent); }
   .result-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; cursor:pointer; }
@@ -371,8 +371,10 @@
 
 <div class="view" id="view-workout">
   <div class="mini-tabs" id="dayTabs">
-    <button class="mini-tab" data-day="a">Ganzkörper A</button>
-    <button class="mini-tab" data-day="b">Ganzkörper B</button>
+    <button class="mini-tab" data-day="oa">Ober A</button>
+    <button class="mini-tab" data-day="ua">Unter A</button>
+    <button class="mini-tab" data-day="ob">Ober B</button>
+    <button class="mini-tab" data-day="ub">Unter B</button>
   </div>
   <div class="empty-note" id="dayHint"></div>
 
@@ -630,166 +632,127 @@ function initGate() {
 }
 
 const POOLS = {
-  shake_am: [
-{ id: "whey_shake_am", title: "Whey-Shake", short: "Whey, Milch, Hafer — 30 Sekunden",
-      kcal: 440, protein: 40, carbs: 47, fat: 10,
+  fruehstueck: [
+    { id: "porridge", title: "Porridge mit Banane", short: "Mikrowelle, 3 Minuten",
+      kcal: 706, protein: 28, carbs: 93, fat: 21,
       ingredients: [
-        { name: "Whey (Vanille oder Schoko)", amount: "1 Schaufel (~30g)", pantryKey: "whey" },
-        { name: "Milch", amount: "300ml", pantryKey: "milch" },
-        { name: "Wasser", amount: "200ml" },
-        { name: "Haferflocken", amount: "50g (zarte)", pantryKey: "haferflocken" }
-      ],
-      steps: [
-        "Milch und Wasser in den Shaker, Whey und Haferflocken dazu.",
-        "30 Sekunden schütteln, kurz stehen lassen, nochmal schütteln."
-      ] }
-  ],
-  warm: [
-    { id: "mama", title: "Warme Mahlzeit", short: "Schätzwert — Abweichung unten als Extra nachtragen",
-      kcal: 750, protein: 40, carbs: 70, fat: 30,
-      ingredients: [],
-      steps: [
-        "Platzhalter für eine warme Mahlzeit, die du nicht selbst planst.",
-        "750 kcal und 40g Protein sind der Mittelwert eines normalen Tellers Hausmannskost: Fleisch oder Fisch, Beilage, Gemüse.",
-        "War es deutlich mehr oder weniger, trag die Differenz unten als Extra ein.",
-        "An Tagen ohne warme Mahlzeit über Andere Option eins der Airfryer-Gerichte wählen."
-      ] },
-{ id: "chicken_bowl", title: "Hähnchen-Reis-Bowl", short: "Airfryer + Mikrowelle, 3 Minuten Arbeit",
-      kcal: 800, protein: 49, carbs: 95, fat: 22,
-      ingredients: [
-        { name: "Hähnchenoberkeulen", amount: "200g (ohne Knochen)", pantryKey: "haehnchen" },
-        { name: "Reis", amount: "90g roh", pantryKey: "reis" },
-        { name: "TK-Mischgemüse", amount: "200g", pantryKey: "tkgemuese" },
-        { name: "Olivenöl", amount: "10g", pantryKey: "oel" },
-        { name: "Sweet Chili Sauce", amount: "2 EL", pantryKey: "sweetchili" }
-      ],
-      steps: [
-        "Hähnchen mit Öl, Salz und Pfeffer mischen, Airfryer 200°C, 14 Minuten.",
-        "Reis in doppelter Menge Wasser abgedeckt in der Mikrowelle garen, ~15 Min — oder sonntags für die Woche vorkochen.",
-        "TK-Gemüse 5 Minuten in die Mikrowelle.",
-        "Alles zusammen, Sauce drüber."
-      ] },
-    { id: "teriyaki_bowl", title: "Teriyaki-Hähnchen-Bowl", short: "Sauce aus der Mikrowelle statt aus der Flasche",
-      kcal: 790, protein: 50, carbs: 92, fat: 22,
-      ingredients: [
-        { name: "Hähnchenoberkeulen", amount: "200g (ohne Knochen)", pantryKey: "haehnchen" },
-        { name: "Reis", amount: "90g roh", pantryKey: "reis" },
-        { name: "TK-Mischgemüse", amount: "200g", pantryKey: "tkgemuese" },
-        { name: "Sojasauce", amount: "1 EL", pantryKey: "sojasauce" },
-        { name: "Honig", amount: "1 TL", pantryKey: "honig" },
-        { name: "Knoblauch", amount: "1 Zehe", pantryKey: "knoblauch" },
-        { name: "Sesamöl", amount: "1 TL", pantryKey: "sesamoel" },
-        { name: "Sesam", amount: "1 TL", pantryKey: "sesam" }
-      ],
-      steps: [
-        "Hähnchen in den Airfryer, 200°C, 14 Minuten.",
-        "Sojasauce, Honig, Knoblauch, Sesamöl und 3 EL Wasser in einer Schüssel 60 Sekunden in die Mikrowelle, einmal rühren.",
-        "Reis und TK-Gemüse in der Mikrowelle erwärmen.",
-        "Sauce erst nach dem Garen über das Hähnchen — Honig verbrennt im Airfryer."
-      ] },
-{ id: "potato_wedges", title: "Kartoffelecken mit Quark-Dip", short: "Airfryer, 22 Minuten",
-      kcal: 970, protein: 56, carbs: 105, fat: 37,
-      ingredients: [
-        { name: "Kartoffeln", amount: "550g", pantryKey: "kartoffeln" },
-        { name: "Magerquark", amount: "250g", pantryKey: "magerquark" },
-        { name: "Olivenöl", amount: "20g", pantryKey: "oel" },
-        { name: "Geriebener Käse", amount: "50g", pantryKey: "kaese" }
-      ],
-      steps: [
-        "Kartoffeln in Ecken schneiden, mit Öl, Salz und Paprikapulver mischen.",
-        "Airfryer 200°C, 22 Minuten, zwischendurch schütteln.",
-        "Quark mit Salz, Pfeffer und Knoblauch verrühren.",
-        "Käse über die heißen Ecken streuen, Dip dazu."
-      ] },
-    { id: "gyros", title: "Gyros mit Kartoffelecken", short: "Gewürz drauf, Airfryer, fertig",
-      kcal: 940, protein: 60, carbs: 99, fat: 32,
-      ingredients: [
-        { name: "Hähnchenoberkeulen", amount: "200g (ohne Knochen)", pantryKey: "haehnchen" },
-        { name: "Gyrosgewürz", amount: "2 TL", pantryKey: "gyrosgewuerz" },
-        { name: "Kartoffeln", amount: "400g", pantryKey: "kartoffeln" },
-        { name: "Olivenöl", amount: "15g", pantryKey: "oel" },
-        { name: "Magerquark", amount: "150g", pantryKey: "magerquark" },
-        { name: "Gurke", amount: "100g", pantryKey: "gurke" },
-        { name: "Knoblauch", amount: "1 Zehe", pantryKey: "knoblauch" }
-      ],
-      steps: [
-        "Kartoffelecken mit Öl und Salz in den Airfryer, 200°C, 22 Minuten.",
-        "Hähnchen in Streifen, Öl und Gyrosgewürz drauf, die letzten 12 Minuten dazulegen.",
-        "Zaziki: Quark, geriebene Gurke gut ausgedrückt, Knoblauch, Salz.",
-        "Kein Marinieren nötig, das Gewürz zieht im Airfryer ein."
-      ] }
-  ],
-  kalt: [
-    { id: "quark_bowl", title: "Quark-Bowl mit Schoko-Knusperschicht", short: "Abends ansetzen, morgens fertig — nichts kochen",
-      kcal: 1045, protein: 61, carbs: 126, fat: 34,
-      ingredients: [
-        { name: "Magerquark", amount: "300g", pantryKey: "magerquark" },
-        { name: "Haferflocken", amount: "80g (zarte)", pantryKey: "haferflocken" },
+        { name: "Haferflocken", amount: "100g", pantryKey: "haferflocken" },
+        { name: "Milch 1,5%", amount: "250ml", pantryKey: "milch" },
         { name: "Banane", amount: "1 Stück", pantryKey: "banane" },
-        { name: "Erdnussbutter", amount: "20g", pantryKey: "erdnussbutter" },
-        { name: "Kakaopulver", amount: "10g", pantryKey: "kakao" },
-        { name: "Honig", amount: "1 TL", pantryKey: "honig" },
-        { name: "Kekse", amount: "25g (3-4 Stück)", pantryKey: "kekse" },
-        { name: "Zartbitterschokolade", amount: "20g", pantryKey: "schokolade" },
-        { name: "Kokosöl", amount: "1 TL", pantryKey: "kokosoel" }
+        { name: "Erdnussbutter", amount: "20g", pantryKey: "erdnussbutter" }
       ],
       steps: [
-        "Quark, Kakao und Honig verrühren, Schuss Wasser dazu.",
-        "Haferflocken unterrühren, Banane in Scheiben und Erdnussbutter drauf.",
-        "Schokolade mit dem Kokosöl in der Mikrowelle schmelzen: 30 Sekunden, rühren, nochmal 15 Sekunden.",
-        "Über die Bowl gießen. Die Bowl muss kalt sein, sonst wird die Schicht nicht hart — zur Not vorher 20 Minuten in den Kühlschrank.",
-        "Mindestens 2 Stunden kalt stellen, über Nacht ist besser. Die Schicht wird fest und knackt beim Reinlöffeln.",
-        "Kekse erst kurz vorm Essen drüberbröseln, sonst weichen sie durch."
-      ] },
-    { id: "brotzeit", title: "Brotzeit", short: "Nichts kochen, nur belegen",
-      kcal: 835, protein: 54, carbs: 81, fat: 31,
-      ingredients: [
-        { name: "Vollkornbrot", amount: "4 Scheiben (~200g)", pantryKey: "vollkornbrot" },
-        { name: "Butter oder Frischkäse", amount: "20g", pantryKey: "butter" },
-        { name: "Putenbrust", amount: "100g (Aufschnitt)", pantryKey: "putenbrust" },
-        { name: "Käse in Scheiben", amount: "60g", pantryKey: "scheibenkaese" }
-      ],
-      steps: [
-        "Brot belegen.",
-        "Dazu passt Gurke, Tomate oder Paprika, wenn du was Frisches willst."
+        "Haferflocken und Milch in eine große Schüssel, sonst läuft es über.",
+        "2 Minuten bei 800 W, umrühren, nochmal 1 Minute.",
+        "Banane reinschneiden, Erdnussbutter drauf."
       ] }
   ],
-  late: [
-{ id: "quark_late", title: "Schoko-Quark", short: "Rühren, fertig",
-      kcal: 340, protein: 36, carbs: 50, fat: 2,
+  shake_am: [
+    { id: "shake1", title: "Whey-Shake", short: "Vormittags oder nach dem Training",
+      kcal: 259, protein: 34, carbs: 17, fat: 6,
       ingredients: [
-        { name: "Magerquark", amount: "250g", pantryKey: "magerquark" },
-        { name: "Kakaopulver", amount: "10g", pantryKey: "kakao" },
-        { name: "Honig", amount: "1 EL", pantryKey: "honig" },
-        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+        { name: "Whey", amount: "1 Messlöffel (30g)", pantryKey: "whey" },
+        { name: "Milch 1,5%", amount: "300ml", pantryKey: "milch" }
+      ],
+      steps: [ "Kalte Milch in den Shaker, Whey dazu, schütteln." ] }
+  ],
+  mittag: [
+    { id: "bowl_chicken", title: "Reis-Bowl mit Hähnchen", short: "",
+      kcal: 767, protein: 48, carbs: 110, fat: 14,
+      ingredients: [
+        { name: "Reis", amount: "125g roh", pantryKey: "reis" },
+        { name: "TK-Hähnchenbrust", amount: "150g roh", pantryKey: "tkhaehnchen" },
+        { name: "Mais", amount: "70g", pantryKey: "mais" },
+        { name: "Gurke", amount: "1/2", pantryKey: "gurke" },
+        { name: "Rapsöl", amount: "10ml", pantryKey: "oel" },
+        { name: "Sojasauce", amount: "1 Schuss", pantryKey: "sojasauce" }
       ],
       steps: [
-        "Quark, Kakao und Honig verrühren, Schuss Wasser dazu.",
-        "Banane in Scheiben drauf."
+        "Kalt aus der Box, kein Aufwärmen. 3 Tage Hähnchen, dann 3 Tage Thunfisch, immer im Wechsel.",
+        "Kochen (alle 3 Tage, ca. 25 Min.): 375g Reis mit doppelter Menge Wasser und Salz aufkochen, Deckel drauf, 12-15 Min. auf kleiner Stufe.",
+        "Reis sofort flach auf einem Teller ausbreiten, damit er schnell abkühlt, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
+        "Hähnchen: 450g am Abend vorher zum Auftauen in den Kühlschrank. In Stücke schneiden, mit Öl, Salz und Paprika mischen, Airfryer 180°C, 14-18 Min., nach der Hälfte schütteln. Innen nicht mehr rosa. Abgekühlt auf die 3 Boxen verteilen.",
+        "Am Abend vorher (3 Min.): Box aus dem Kühlschrank, halbe Gurke klein schneiden, Öl und Sojasauce drüber, umrühren, zurück in den Kühlschrank.",
+        "Morgens Box einpacken. Kein Kühlschrank vor Ort: Kühltasche mit Kühlakku."
       ] },
-    { id: "shake_porridge", title: "Schüttel-Porridge", short: "Wenn mehr Kalorien reinsollen",
-      kcal: 560, protein: 56, carbs: 68, fat: 6,
+    { id: "bowl_tuna", title: "Reis-Bowl mit Thunfisch", short: "",
+      kcal: 756, protein: 47, carbs: 110, fat: 13,
       ingredients: [
-        { name: "Haferflocken", amount: "60g (zarte)", pantryKey: "haferflocken" },
-        { name: "Magerquark", amount: "250g", pantryKey: "magerquark" },
-        { name: "Whey (Vanille oder Schoko)", amount: "1 Schaufel (~30g)", pantryKey: "whey" },
-        { name: "Wasser", amount: "150-200ml" },
-        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+        { name: "Reis", amount: "125g roh", pantryKey: "reis" },
+        { name: "Thunfisch natur", amount: "1 Dose (ca. 140g abgetropft)", pantryKey: "thunfisch" },
+        { name: "Mais", amount: "70g", pantryKey: "mais" },
+        { name: "Gurke", amount: "1/2", pantryKey: "gurke" },
+        { name: "Rapsöl", amount: "10ml", pantryKey: "oel" },
+        { name: "Sojasauce", amount: "1 Schuss", pantryKey: "sojasauce" }
       ],
       steps: [
-        "Haferflocken, Magerquark, Whey und Wasser in eine Schüssel mit Deckel.",
-        "Deckel drauf, 20-30 Sekunden schütteln.",
-        "5 Minuten quellen lassen, Banane drauf."
+        "Kalt aus der Box, kein Aufwärmen. 3 Tage Thunfisch, dann wieder 3 Tage Hähnchen.",
+        "Kochen (alle 3 Tage, ca. 20 Min.): 375g Reis mit doppelter Menge Wasser und Salz aufkochen, Deckel drauf, 12-15 Min. auf kleiner Stufe.",
+        "Reis sofort flach ausbreiten, damit er schnell abkühlt, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
+        "Am Abend vorher (3 Min.): Box aus dem Kühlschrank, Thunfisch abgießen und drauf, halbe Gurke klein schneiden, Öl und Sojasauce drüber, umrühren, zurück in den Kühlschrank.",
+        "Gemischt mit Thunfisch spätestens am nächsten Mittag essen. Kein Kühlschrank vor Ort: Kühltasche mit Kühlakku."
       ] }
+  ],
+  abend: [
+    { id: "spiegelei_brot", title: "Spiegeleier auf Brot", short: "Pfanne, 5 Minuten",
+      kcal: 522, protein: 29, carbs: 44, fat: 23,
+      ingredients: [
+        { name: "Eier", amount: "3 Stück", pantryKey: "eier" },
+        { name: "Vollkornbrot", amount: "2 Scheiben", pantryKey: "vollkornbrot" },
+        { name: "Rapsöl", amount: "5ml", pantryKey: "oel" },
+        { name: "Gurke", amount: "1/2", pantryKey: "gurke" }
+      ],
+      steps: [
+        "Öl in die Pfanne, mittlere Hitze, 3 Eier rein, salzen.",
+        "3-4 Minuten braten, bis das Eiweiß fest ist. Geht auch als Rührei.",
+        "Auf das Brot, Gurke dazu."
+      ] }
+  ],
+  shake_pm: [
+    { id: "shake2", title: "Kleiner Shake", short: "Nachmittags oder abends",
+      kcal: 200, protein: 22, carbs: 16, fat: 5,
+      ingredients: [
+        { name: "Whey", amount: "1/2 Messlöffel (15g)", pantryKey: "whey" },
+        { name: "Milch 1,5%", amount: "300ml", pantryKey: "milch" }
+      ],
+      steps: [ "Kalte Milch in den Shaker, Whey dazu, schütteln. Mit Wasser statt Milch ca. 140 kcal weniger." ] }
   ]
 };
 
+/* Mittags-Rotation: 3 Tage Hähnchen, 3 Tage Thunfisch, immer im Wechsel.
+   Gekocht wird am letzten Tag eines Blocks abends für den nächsten.
+   Start: Di 1.12.2026 mit dem Hähnchen-Block. */
+const BOWL_START = new Date(2026, 11, 1);
+function bowlInfo(date) {
+  const d = new Date(date || new Date()); d.setHours(0, 0, 0, 0);
+  const diff = Math.round((d - BOWL_START) / 86400000);
+  const block = Math.floor(diff / 3);
+  const isChicken = ((block % 2) + 2) % 2 === 0;
+  const dayInBlock = ((diff % 3) + 3) % 3 + 1;
+  return { optionId: isChicken ? "bowl_chicken" : "bowl_tuna", dayInBlock, cookTonight: dayInBlock === 3, nextChicken: !isChicken };
+}
+function setBowlShorts() {
+  const info = bowlInfo();
+  const cook = info.cookTonight
+    ? " · Heute Abend kochen: " + (info.nextChicken ? "Reis + 450g Hähnchen" : "nur Reis (Thunfisch-Block)")
+    : "";
+  POOLS.mittag.forEach(o => {
+    const name = o.id === "bowl_chicken" ? "Hähnchen" : "Thunfisch";
+    o.short = (o.id === info.optionId ? `${name}-Block, Tag ${info.dayInBlock} von 3` : `${name}-Block`) + " · kalt aus der Box" + cook;
+  });
+}
+setBowlShorts();
+
 const SLOTS = [
-  { id: "shake1", label: "Shake", pool: "shake_am" },
-  { id: "warm",   label: "Warm",  pool: "warm" },
-  { id: "kalt",   label: "Kalt",  pool: "kalt" },
-  { id: "late",   label: "Spät",  pool: "late" }
+  { id: "morgens", label: "Morgens", pool: "fruehstueck" },
+  { id: "shake1",  label: "Shake 1", pool: "shake_am" },
+  { id: "mittag",  label: "Mittag",  pool: "mittag" },
+  { id: "abend",   label: "Abend",   pool: "abend" },
+  { id: "shake2",  label: "Shake 2", pool: "shake_pm" }
 ];
+function defaultOptionFor(slot) {
+  return slot.id === "mittag" ? bowlInfo().optionId : POOLS[slot.pool][0].id;
+}
 
 /* Der Vorrat startet leer – Zutaten kommen ausschließlich manuell über den
    "Vorrat"-Tab rein. Damit die Vorrats-Anzeige in den Rezepten trotzdem greift,
@@ -804,47 +767,55 @@ function pantryKeyFor(name, existing) {
   return slug;
 }
 
+/* 4er-Split im Wechsel: Oberkörper A → Unterkörper A → Oberkörper B → Unterkörper B.
+   Übungen, die an zwei Tagen vorkommen (Face Pulls, Ab-Roller, Pull-throughs),
+   haben am B-Tag eine eigene ID, damit die Rotation eindeutig bleibt. */
 const WORKOUTS = {
-  a: { label: "Ganzkörper A", exercises: [
-    { id: "squat",      name: "Kniebeuge",                  sets: 3, reps: "5-8",   mg: "Quadrizeps",
-      alts: [{ id: "squat_goblet", name: "Goblet Squat" }, { id: "squat_hack", name: "Hackenschmidt-Kniebeuge" }] },
-    { id: "bench",      name: "Bankdrücken (Langhantel)",   sets: 3, reps: "6-10",  mg: "Brust",
-      alts: [{ id: "bench_db", name: "Bankdrücken (Kurzhantel)" }, { id: "bench_machine", name: "Brustpresse (Maschine)" }] },
-    { id: "row_bb",     name: "Langhantelrudern",           sets: 3, reps: "8-12",  mg: "Rücken",
-      alts: [{ id: "row_db", name: "Kurzhantelrudern" }, { id: "row_machine", name: "Rudermaschine" }] },
-    { id: "ohp",        name: "Schulterdrücken (KH)",       sets: 3, reps: "8-12",  mg: "Schultern",
-      alts: [{ id: "ohp_bb", name: "Schulterdrücken (LH)" }, { id: "ohp_machine", name: "Schulterpresse (Maschine)" }] },
-    { id: "legcurl",    name: "Beinbeuger",                 sets: 3, reps: "10-15", mg: "Beinbeuger",
-      alts: [{ id: "legcurl_seated", name: "Beinbeuger sitzend" }] },
-    { id: "curl_bb",    name: "Bizepscurl (SZ/LH)",         sets: 2, reps: "10-15", mg: "Bizeps",
-      alts: [{ id: "curl_db", name: "Kurzhantelcurl" }] },
-    { id: "pushdown",   name: "Trizeps-Pushdown",           sets: 2, reps: "10-15", mg: "Trizeps",
-      alts: [{ id: "pushdown_rope", name: "Pushdown am Seil" }, { id: "dips", name: "Dips" }] },
-    { id: "calf",       name: "Wadenheben stehend",         sets: 3, reps: "12-20", mg: "Waden", alts: [] }
+  oa: { label: "Oberkörper A", short: "Ober A", exercises: [
+    { id: "face_pull", name: "Face Pulls", sets: 3, reps: "12-15", mg: "Schultern", alts: [] },
+    { id: "pullup_assisted", name: "Klimmzugmaschine (unterstützt)", sets: 3, reps: "6-10", mg: "Rücken", alts: [] },
+    { id: "curl_machine", name: "Bizepsmaschine", sets: 3, reps: "10-12", mg: "Bizeps", alts: [] },
+    { id: "pushdown_single", name: "Einarmiger Trizeps-Pushdown", sets: 3, reps: "10-15", mg: "Trizeps", alts: [] },
+    { id: "bench_db", name: "Bankdrücken (KH)", sets: 3, reps: "8-12", mg: "Brust", alts: [] },
+    { id: "ohp_machine", name: "Schulterpresse (Maschine)", sets: 3, reps: "8-12", mg: "Schultern", alts: [] }
   ]},
-  b: { label: "Ganzkörper B", exercises: [
-    { id: "rdl",        name: "Rumänisches Kreuzheben",     sets: 3, reps: "8-12",  mg: "Beinbeuger",
-      alts: [{ id: "rdl_db", name: "RDL (Kurzhantel)" }, { id: "hipthrust", name: "Hip Thrust" }] },
-    { id: "pullup",     name: "Klimmzug",                   sets: 3, reps: "6-10",  mg: "Rücken",
-      alts: [{ id: "latzug", name: "Latzug" }, { id: "pullup_assisted", name: "Klimmzug (unterstützt)" }] },
-    { id: "inc_db",     name: "Schrägbankdrücken (KH)",     sets: 3, reps: "8-12",  mg: "Brust",
-      alts: [{ id: "inc_bb", name: "Schrägbankdrücken (LH)" }, { id: "chest_fly", name: "Butterfly / Kabelzug" }] },
-    { id: "legpress",   name: "Beinpresse",                 sets: 3, reps: "10-15", mg: "Quadrizeps",
-      alts: [{ id: "lunge", name: "Ausfallschritte" }, { id: "legext", name: "Beinstrecker" }] },
-    { id: "lat_raise",  name: "Seitheben",                  sets: 3, reps: "12-15", mg: "Schultern",
-      alts: [{ id: "lat_raise_cable", name: "Seitheben am Kabel" }, { id: "face_pull", name: "Face Pull" }] },
-    { id: "curl_ham",   name: "Hammercurl",                 sets: 2, reps: "10-15", mg: "Bizeps",
-      alts: [{ id: "curl_preacher", name: "Scott-Curl" }, { id: "curl_cable", name: "Kabelcurl" }] },
-    { id: "oh_ext",     name: "Trizeps Überkopf",           sets: 2, reps: "10-15", mg: "Trizeps",
-      alts: [{ id: "skullcrusher", name: "Skullcrusher" }] },
-    { id: "calf_seated", name: "Wadenheben sitzend",        sets: 3, reps: "12-20", mg: "Waden", alts: [] }
+  ua: { label: "Unterkörper A", short: "Unter A", exercises: [
+    { id: "ab_roller", name: "Ab-Roller", sets: 3, reps: "8-15", mg: "Bauch", alts: [] },
+    { id: "legpress", name: "Beinpresse", sets: 3, reps: "8-12", mg: "Quadrizeps", alts: [] },
+    { id: "glute_kickback_machine", name: "Glute-Kickback-Maschine", sets: 3, reps: "10-15", mg: "Gesäß", alts: [] },
+    { id: "pull_through", name: "Pull-throughs", sets: 3, reps: "10-15", mg: "Gesäß", alts: [] },
+    { id: "calf_donkey", name: "Eselwadenheben", sets: 3, reps: "12-20", mg: "Waden", alts: [] },
+    { id: "high_row", name: "High Row (Maschine)", sets: 3, reps: "8-12", mg: "Rücken", alts: [] },
+    { id: "curl_cable_single", name: "Einarmige Kabel-Curls", sets: 3, reps: "10-15", mg: "Bizeps", alts: [] },
+    { id: "pushdown_underhand", name: "Pushdown (Untergriff)", sets: 2, reps: "10-15", mg: "Trizeps", alts: [] }
+  ]},
+  ob: { label: "Oberkörper B", short: "Ober B", exercises: [
+    { id: "row_cable_wide", name: "Kabelrudern (breit)", sets: 3, reps: "8-12", mg: "Rücken", alts: [] },
+    { id: "latzug_wide", name: "Latzug (breit)", sets: 3, reps: "8-12", mg: "Rücken", alts: [] },
+    { id: "curl_cable", name: "Kabel-Curls", sets: 3, reps: "10-15", mg: "Bizeps", alts: [] },
+    { id: "rapunzel_ext", name: "Rapunzel Triceps Extensions", sets: 3, reps: "10-15", mg: "Trizeps", alts: [] },
+    { id: "bench_smith", name: "Bankdrücken (Multipresse)", sets: 3, reps: "6-10", mg: "Brust", alts: [] },
+    { id: "face_pull_b", name: "Face Pulls", sets: 3, reps: "12-15", mg: "Schultern", alts: [] }
+  ]},
+  ub: { label: "Unterkörper B", short: "Unter B", exercises: [
+    { id: "ab_roller_b", name: "Ab-Roller", sets: 3, reps: "8-15", mg: "Bauch", alts: [] },
+    { id: "legpress_single", name: "Beinpresse einbeinig", sets: 3, reps: "10-12", mg: "Quadrizeps", alts: [] },
+    { id: "kickback_cable", name: "Kickbacks am Kabel", sets: 3, reps: "12-15", mg: "Gesäß", alts: [] },
+    { id: "pull_through_b", name: "Pull-throughs", sets: 3, reps: "10-15", mg: "Gesäß", alts: [] },
+    { id: "ab_machine", name: "Bauchmaschine", sets: 3, reps: "10-15", mg: "Bauch", alts: [] },
+    { id: "calf_legpress", name: "Wadenheben an der Beinpresse", sets: 3, reps: "12-20", mg: "Waden", alts: [] },
+    { id: "calf", name: "Wadenheben stehend", sets: 2, reps: "12-20", mg: "Waden", alts: [] }
   ]}
 };
 
-// Key bewusst auf _v2 gezogen: alte Installationen hatten eine vorbefüllte
-// Standard-Vorratsliste, die hiermit einmalig verworfen wird.
-const LS_PANTRY = "mealtracker_pantry_v2";
-const LS_PANTRY_OLD = "mealtracker_pantry";
+// Key auf _v3 gezogen: mit dem neuen Essensplan (Porridge, Reis-Bowl,
+// Spiegeleier, 2 Shakes) wird der alte Vorrat einmalig verworfen.
+const LS_PANTRY = "mealtracker_pantry_v3";
+const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
+// Einmalige Migration auf den neuen Plan: alte eigene Tagesziele
+// (2760 kcal / 262g Protein) passen nicht mehr und werden verworfen.
+const LS_PLAN_VERSION = "fitnesstracker_plan_version";
+const PLAN_VERSION = 3;
 const LS_SHOP_MANUAL = "mealtracker_shop_manual";
 const LS_SHOP_CHECKED = "mealtracker_shop_checked";
 const LS_EXPANDED = "mealtracker_expanded";
@@ -883,7 +854,7 @@ function todayKey() {
 }
 function defaultDayState() {
   const s = { extras: [] };
-  SLOTS.forEach(slot => { s[slot.id] = { optionId: POOLS[slot.pool][0].id, done: false }; });
+  SLOTS.forEach(slot => { s[slot.id] = { optionId: defaultOptionFor(slot), done: false }; });
   return s;
 }
 // Fehlende Felder auffüllen, damit ein unvollständiger oder älterer Tagesstand
@@ -891,7 +862,9 @@ function defaultDayState() {
 function normalizeDayState(s) {
   SLOTS.forEach(slot => {
     if (!s[slot.id] || typeof s[slot.id] !== "object") {
-      s[slot.id] = { optionId: POOLS[slot.pool][0].id, done: false };
+      s[slot.id] = { optionId: defaultOptionFor(slot), done: false };
+    } else if (!POOLS[slot.pool].some(o => o.id === s[slot.id].optionId)) {
+      s[slot.id].optionId = defaultOptionFor(slot);
     }
   });
   if (!Array.isArray(s.extras)) s.extras = [];
@@ -920,43 +893,29 @@ function cleanupOldDayKeys() {
     if (key.startsWith(STORAGE_PREFIX) && key !== keepDay) localStorage.removeItem(key);
     if (key.startsWith(WORKOUT_PREFIX) && key !== keepWorkout) localStorage.removeItem(key);
   }
-  localStorage.removeItem(LS_PANTRY_OLD);
+  LS_PANTRY_OLD.forEach(k => localStorage.removeItem(k));
 }
 
-/* Startliste mit genau den Zutaten, die die 4 Rezepte brauchen — bewusst
-   alle mit Menge 0. Der Vorrat behauptet also nicht, du hättest etwas da:
-   alle Einträge stehen sofort auf der Einkaufsliste und du zählst hoch,
-   was du gekauft hast. Greift nur, wenn noch nie etwas gespeichert wurde;
-   ein bereits befüllter Vorrat wird nicht überschrieben. */
+/* Startliste mit genau den Zutaten des Plans — bewusst alle mit Menge 0.
+   Der Vorrat behauptet also nicht, du hättest etwas da: alles steht sofort
+   auf der Einkaufsliste und du zählst hoch, was du gekauft hast. "knapp ab"
+   ist so gesetzt, dass rechtzeitig für die nächste Woche nachgekauft wird. */
 const DEFAULT_PANTRY = [
-  { key: "magerquark",     name: "Magerquark",           unit: "Becher (500g)",   qty: 0, low: 2 },
-  { key: "whey",           name: "Whey",                 unit: "Dose",            qty: 0, low: 1 },
-  { key: "milch",          name: "Milch",                unit: "Liter",           qty: 0, low: 1 },
-  { key: "haferflocken",   name: "Haferflocken",         unit: "Packung (500g)",  qty: 0, low: 1 },
-  { key: "banane",         name: "Banane",               unit: "Stück",           qty: 0, low: 2 },
-  { key: "haehnchen",      name: "Hähnchenoberkeulen",   unit: "Packung",         qty: 0, low: 1 },
-  { key: "reis",           name: "Reis (lose)",          unit: "kg",              qty: 0, low: 1 },
-  { key: "tkgemuese",      name: "TK-Mischgemüse",       unit: "Beutel (450g)",   qty: 0, low: 1 },
-  { key: "kartoffeln",     name: "Kartoffeln",           unit: "kg",              qty: 0, low: 1 },
-  { key: "kaese",          name: "Geriebener Käse",      unit: "Packung (200g)",  qty: 0, low: 1 },
-  { key: "gurke",          name: "Gurke",                unit: "Stück",           qty: 0, low: 1 },
-  { key: "knoblauch",      name: "Knoblauch",            unit: "Knolle",          qty: 0, low: 1 },
-  { key: "oel",            name: "Olivenöl",             unit: "Flasche",         qty: 0, low: 1 },
-  { key: "sweetchili",     name: "Sweet Chili Sauce",    unit: "Flasche",         qty: 0, low: 1 },
-  { key: "gyrosgewuerz",   name: "Gyrosgewürz",          unit: "Glas",            qty: 0, low: 1 },
-  { key: "sojasauce",      name: "Sojasauce",            unit: "Flasche",         qty: 0, low: 1 },
-  { key: "sesamoel",       name: "Sesamöl",              unit: "Flasche",         qty: 0, low: 1 },
-  { key: "sesam",          name: "Sesam",                unit: "Packung",         qty: 0, low: 1 },
-  { key: "kakao",          name: "Kakaopulver",          unit: "Packung",         qty: 0, low: 1 },
-  { key: "honig",          name: "Honig",                unit: "Glas",            qty: 0, low: 1 },
-  { key: "erdnussbutter",  name: "Erdnussbutter",        unit: "Glas",            qty: 0, low: 1 },
-  { key: "vollkornbrot",   name: "Vollkornbrot",         unit: "Packung",         qty: 0, low: 1 },
-  { key: "putenbrust",     name: "Putenbrust",           unit: "Packung",         qty: 0, low: 1 },
-  { key: "scheibenkaese",  name: "Käse in Scheiben",     unit: "Packung",         qty: 0, low: 1 },
-  { key: "butter",         name: "Butter / Frischkäse",  unit: "Stück",           qty: 0, low: 1 },
-  { key: "kekse",          name: "Kekse (Butterkeks/Oreo)", unit: "Packung",      qty: 0, low: 1 },
-  { key: "schokolade",     name: "Zartbitterschokolade", unit: "Tafel",           qty: 0, low: 1 },
-  { key: "kokosoel",       name: "Kokosöl",              unit: "Glas",            qty: 0, low: 1 }
+  { key: "haferflocken",  name: "Haferflocken (2 Pck./Woche)",              unit: "Packung (500g)", qty: 0, low: 1 },
+  { key: "milch",         name: "Milch 1,5% (6 l/Woche)",    unit: "Liter",          qty: 0, low: 2 },
+  { key: "banane",        name: "Banane (7/Woche)",          unit: "Stück",          qty: 0, low: 2 },
+  { key: "erdnussbutter", name: "Erdnussbutter (1 Glas/2,5 Wo.)", unit: "Glas (350g)",    qty: 0, low: 1 },
+  { key: "whey",          name: "Whey (1 kg/3 Wochen)",      unit: "Dose (1kg)",     qty: 0, low: 1 },
+  { key: "reis",          name: "Reis (1 kg/Woche)",         unit: "kg",             qty: 0, low: 1 },
+  { key: "tkhaehnchen",   name: "TK-Hähnchenbrust (1 kg/2 Wo.)", unit: "Beutel (1kg)",   qty: 0, low: 1 },
+  { key: "thunfisch",     name: "Thunfisch natur (3-4 Dosen/Woche)", unit: "Dose",           qty: 0, low: 3 },
+  { key: "mais",          name: "Mais (2 Dosen/Woche)",      unit: "Dose",           qty: 0, low: 1 },
+  { key: "gurke",         name: "Gurke (7/Woche)",           unit: "Stück",          qty: 0, low: 2 },
+  { key: "eier",          name: "Eier (21/Woche)",           unit: "Stück",          qty: 0, low: 6 },
+  { key: "vollkornbrot",  name: "Vollkornbrot (1,5 Laibe/Woche)", unit: "Laib",           qty: 0, low: 1 },
+  { key: "oel",           name: "Rapsöl",                    unit: "Flasche",        qty: 0, low: 1 },
+  { key: "sojasauce",     name: "Sojasauce",                 unit: "Flasche",        qty: 0, low: 1 },
+  { key: "gewuerze",      name: "Salz + Paprikapulver",      unit: "Packung",        qty: 0, low: 1 }
 ];
 function loadPantry() {
   try {
@@ -1389,7 +1348,7 @@ function daysAgoISO(n) {
 }
 function workoutKey() { return WORKOUT_PREFIX + todayISO(); }
 
-const DAY_ORDER = ["a", "b"];
+const DAY_ORDER = ["oa", "ua", "ob", "ub"];
 
 /* Übungs-Varianten: die Auswahl gilt dauerhaft, nicht pro Tag – dein Gym
    ändert sich schließlich nicht täglich. Jede Variante hat eine eigene ID,
@@ -2693,6 +2652,11 @@ if ("serviceWorker" in navigator) {
 }
 
 initGate();
+if (Number(localStorage.getItem(LS_PLAN_VERSION)) !== PLAN_VERSION) {
+  localStorage.removeItem(LS_GOALS);
+  localStorage.removeItem(LS_SHOP_CHECKED);
+  localStorage.setItem(LS_PLAN_VERSION, String(PLAN_VERSION));
+}
 cleanupOldDayKeys();
 renderDate();
 renderToday();
@@ -2706,6 +2670,7 @@ function scheduleMidnightRefresh() {
   const midnight = new Date(now);
   midnight.setHours(24, 0, 5, 0);
   setTimeout(() => {
+    setBowlShorts();
     cleanupOldDayKeys();
     renderDate();
     renderToday();

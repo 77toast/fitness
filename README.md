@@ -4,7 +4,7 @@ Persönlicher Meal-Prep- und Trainings-Tracker als statische Single-Page-Webseit
 
 ## Zweck
 
-Günstiger, high-protein Meal-Prep-Plan (Magerquark, Skyr, Whey, Hähnchen, Reis, Kartoffeln) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem Ganzkörper-Trainingsplan (zwei Tage im Wechsel) mit Satz-Tracking und Verlauf.
+Günstiger Essensplan, der jeden Tag gleich ist (Porridge, Reis-Bowl mit Hähnchen oder Thunfisch, Spiegeleier auf Brot, 2 Shakes) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
 
 ## Tech-Stack
 
@@ -20,11 +20,12 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 
 ## Datenmodell (in `index.html`, im `<script>`-Teil)
 
-- `POOLS` – vier Kategorien (`shake_am`, `warm`, `kalt`, `late`); `warm` hält fünf Optionen, `kalt` und `late` je zwei, `shake_am` eine, jeweils aus `id`, `title`, `short`, `kcal`, `protein`, `carbs`, `fat`, `ingredients[]` (inkl. `pantryKey` zur Verknüpfung mit dem Vorrat) und `steps[]` (Zubereitung). Mehrere Einträge pro Pool sind weiterhin möglich — dann erscheint pro Mahlzeit wieder der Knopf "Andere Option", der bei nur einer Option ausgeblendet bleibt.
-- `SLOTS` – 4 feste Tages-Slots (Shake, Warm, Kalt, Spät), jeder verweist auf einen Pool.
-- `DEFAULT_PANTRY` – Startliste mit den 26 Zutaten der Rezepte, **alle mit Menge 0**. Der Vorrat behauptet damit nie, du hättest etwas da: alles steht sofort auf der Einkaufsliste, du zählst hoch was du gekauft hast. Wird nur angelegt, wenn noch nie ein Vorrat gespeichert wurde — ein bestehender wird nicht überschrieben. Einträge haben `key`, `name`, `unit`, `qty`, `low` (Schwellenwert für "wird knapp").
+- `POOLS` – fünf Kategorien (`fruehstueck`, `shake_am`, `mittag`, `abend`, `shake_pm`), jeweils aus `id`, `title`, `short`, `kcal`, `protein`, `carbs`, `fat`, `ingredients[]` (inkl. `pantryKey` zur Verknüpfung mit dem Vorrat) und `steps[]`. Nur `mittag` hat zwei Optionen (Hähnchen- und Thunfisch-Bowl), dort erscheint "Andere Option".
+- `bowlInfo()` – Mittags-Rotation: ab `BOWL_START` (Di 1.12.2026) immer 3 Tage Hähnchen, dann 3 Tage Thunfisch. Wählt die heutige Bowl automatisch vor und zeigt am letzten Tag eines Blocks "Heute Abend kochen" im Untertitel.
+- `SLOTS` – 5 feste Tages-Slots (Morgens, Shake 1, Mittag, Abend, Shake 2), jeder verweist auf einen Pool. `defaultOptionFor()` liefert die Standard-Option, ein gespeicherter Tagesstand mit unbekannter Option wird darauf zurückgesetzt.
+- `DEFAULT_PANTRY` – Startliste mit den 15 Zutaten des Plans, **alle mit Menge 0**, Name mit Wochenmenge (z. B. "Eier (21/Woche)"). Wird nur angelegt, wenn noch nie ein Vorrat gespeichert wurde. Einträge haben `key`, `name`, `unit`, `qty`, `low` (Schwellenwert für "wird knapp").
 - `pantryKeyFor(name, existing)` leitet den `key` aus dem eingegebenen Namen ab (kleingeschrieben, Umlaute transliteriert, Sonderzeichen raus): "Hähnchen" → `haehnchen`. Genau diese Slugs stehen als `pantryKey` an den Zutaten in `POOLS`, dadurch greift die "vorhanden"/"wenig da"-Anzeige in den Rezepten, sobald du die Zutat unter ihrem normalen Namen anlegst. Zutaten ohne passenden Vorratseintrag zeigen einfach kein Label.
-- `WORKOUTS` – zwei Trainingstage (`a`, `b`, beide Ganzkörper), je mit `exercises[]` aus `id`, `name`, `sets` (Ziel-Sätze), `reps` (Ziel-Wiederholungsbereich), `mg` (Muskelgruppe, Basis für die Wochenvolumen-Auswertung) und `alts[]` (alternative Übungen für denselben Slot, je mit eigener `id` und `name`).
+- `WORKOUTS` – vier Trainingstage (`oa`, `ua`, `ob`, `ub` = Oberkörper A, Unterkörper A, Oberkörper B, Unterkörper B), Reihenfolge in `DAY_ORDER`. Je `label`, `short` und `exercises[]` aus `id`, `name`, `sets`, `reps`, `mg` und `alts[]`. Übungen, die an zwei Tagen vorkommen (Face Pulls, Ab-Roller, Pull-throughs), haben am B-Tag eine eigene ID mit `_b`, damit die Rotation eindeutig bleibt.
 
 ## State / Storage-Keys (localStorage)
 
@@ -33,7 +34,8 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `mealtracker_day2_<Jahr>-<Monat>-<Tag>` | Tagesstatus: gewählte Option + abgehakt pro Slot, plus `extras[]` | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_workout_<YYYY-MM-DD>` | welcher Trainingstag heute gewählt ist | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_history` | `{ übungsId: [ { date, sets: [{kg, reps, rpe?}] } ] }` – gesamte Trainingshistorie, `rpe` optional | nie |
-| `mealtracker_pantry_v2` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
+| `mealtracker_pantry_v3` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
+| `fitnesstracker_plan_version` | Planversion; beim Wechsel auf Version 3 werden einmalig alte Tagesziele und abgehakte Listeneinträge verworfen | einmalig |
 | `mealtracker_shop_manual` | manuell hinzugefügte Einkaufslisten-Einträge als `{id, name}` | nie |
 | `mealtracker_shop_checked` | abgehakte Einkaufslisten-Einträge | nie |
 | `mealtracker_expanded` / `mealtracker_switchopen` | UI-State (offene Rezepte/Auswahl-Panels) | nie |
@@ -53,15 +55,12 @@ Die Trainings**historie** liegt bewusst nicht im Tages-Key – sie überlebt den
 ## Aktueller Funktionsumfang
 
 **Heute**
-- Vier Essenszeiten, drei davon **ohne Kochen**. Zusammen **2575 kcal · 177g Protein · 293g Carbs · 76g Fett** (27% der Kalorien aus Fett):
-  - **Shake**: Whey + 300ml Milch + 50g Hafer (440 kcal)
-  - **Warm**: Platzhalter "Warme Mahlzeit" mit 750 kcal / 40g P — der Mittelwert eines normalen Tellers Hausmannskost. Gedacht für eine Mahlzeit, die nicht selbst geplant wird; Abweichungen kommen als Extra dazu. Über "Andere Option" stehen für Tage ohne warme Mahlzeit vier Airfryer-Gerichte bereit (Hähnchen-Reis-Bowl, Teriyaki, Kartoffelecken, Gyros)
-  - **Kalt**: Quark-Bowl mit Schoko-Knusperschicht (1045 kcal, 61g P) oder Brotzeit (835 kcal)
-  - **Spät**: Schoko-Quark (340 kcal) oder Schüttel-Porridge (560 kcal)
-
-Die Quark-Bowl wird am Vorabend angesetzt: geschmolzene Zartbitterschokolade mit einem Teelöffel Kokosöl über die **kalte** Bowl gegossen zieht im Kühlschrank zu einer harten Schicht an, die beim Löffeln knackt. Die Kekse kommen erst kurz vor dem Essen drauf, sonst weichen sie durch.
-
-Der Plan setzt darauf, dass an den meisten Tagen genau **eine** warme Mahlzeit von außerhalb kommt und der Rest kalt zusammengestellt wird — Shake, Bowl, Quark. Wo trotzdem gekocht wird, läuft alles über Airfryer und Mikrowelle, ohne Marinieren.
+- Fünf Essenszeiten, jeden Tag gleich. Zusammen ca. **2450 kcal · 160g Protein · 280g Carbs · 68g Fett** (für 60 kg, Muskelaufbau):
+  - **Morgens**: Porridge aus der Mikrowelle (100g Hafer, 250ml Milch, Banane, Erdnussbutter)
+  - **Shake 1**: 30g Whey + 300ml Milch
+  - **Mittag**: kalte Reis-Bowl aus der Box (Reis, Mais, Gurke, Öl, Sojasauce) mit 150g Hähnchen oder 1 Dose Thunfisch — 3 Tage Hähnchen, 3 Tage Thunfisch im Wechsel, gekocht wird alle 3 Tage
+  - **Abend**: 3 Spiegeleier auf 2 Scheiben Vollkornbrot, Gurke
+  - **Shake 2**: 15g Whey + 300ml Milch
 
 - Volle Rezepte mit Zutaten & Zubereitungsschritten; die Zutaten zeigen an, ob sie laut Vorrat da sind
 - Live-Makro-Balken (Kcal/Protein/Carbs/Fett): "gegessen" vs. "Tagesplan" bzw. gegen die eigenen Ziele, darunter der Rest ("Noch 735 kcal · 52g Protein")
@@ -74,8 +73,8 @@ Der Plan setzt darauf, dass an den meisten Tagen genau **eine** warme Mahlzeit v
 - Wasser-Zähler in Gläsern à 250ml, ebenfalls Teil des Tagesstates
 
 **Training**
-- Zwei Ganzkörper-Tage A und B mit je 8 Übungen und 22 Sätzen, im Wechsel zweimal pro Woche. Jede Muskelgruppe kommt in **beiden** Tagen vor, wird also 2× pro Woche trainiert — nur mit anderer Übung (Kniebeuge/Beinpresse, Bankdrücken/Schrägbank, Rudern/Klimmzug, Schulterdrücken/Seitheben, Beinbeuger/Kreuzheben, SZ-Curl/Hammercurl, Pushdown/Überkopf, Waden stehend/sitzend)
-- **Trainingstag wird vorgeschlagen**: aus der Historie wird der zuletzt absolvierte Tag ermittelt und der andere vorgewählt, mit Hinweis "Zuletzt Ganzkörper A am 31.08. — Ganzkörper B ist dran". Tippst du selbst auf einen Tag, gilt deine Wahl für heute. Ein Tagesschlüssel aus einem früheren Plan wird ignoriert
+- 4er-Split im Wechsel: Oberkörper A (6 Übungen), Unterkörper A (8), Oberkörper B (6), Unterkörper B (7), überwiegend Maschinen und Kabel
+- **Trainingstag wird vorgeschlagen**: aus der Historie wird der zuletzt absolvierte Tag ermittelt und der andere vorgewählt, mit Hinweis "Zuletzt Oberkörper A am 31.08. — Unterkörper A ist dran". Tippst du selbst auf einen Tag, gilt deine Wahl für heute. Ein Tagesschlüssel aus einem früheren Plan wird ignoriert
 - **Alternativen pro Übung** ("Andere Übung"): z.B. Bankdrücken ↔ Kurzhantel ↔ Brustpresse, Klimmzug ↔ Latzug. Jede Variante hat eine eigene ID, die Historie bleibt also getrennt — die Wochenvolumen-Auswertung zählt aber alle Varianten eines Slots auf dieselbe Muskelgruppe. Die Wahl gilt dauerhaft (`fitnesstracker_ex_choice`), nicht nur für heute
 - Pro Übung Sätze mit **kg × Wiederholungen** eintragen, einzeln löschbar; Eingabefelder sind mit dem letzten Satz vorbelegt
 - **Jeder Satz jeder Session ist korrigierbar**, nicht nur der von heute: im Verlauf pro Session auf *bearbeiten* tippen, dann lassen sich kg, Wiederholungen und RPE ändern oder der Satz löschen. Ein Vertipper würde sonst dauerhaft Bestleistung, 1RM-Graph und Progressionsvorschlag verbiegen
@@ -90,10 +89,10 @@ Der Plan setzt darauf, dass an den meisten Tagen genau **eine** warme Mahlzeit v
 - **Platten- & Warm-up-Rechner** pro Übung: Zielgewicht + Stangengewicht → Scheiben pro Seite (Greedy-Algorithmus über 25/20/15/10/5/2.5/1.25kg) plus eine Warm-up-Ramp (40/60/80/90 % des Zielgewichts mit Wiederholungsvorschlag). Stangengewicht wird gemerkt (`fitnesstracker_bar_weight`) — Idee von den kostenlosen Tools der Stronger-App
 
 **Vorrat / Liste**
-- Vorrat startet als Einkaufs-Checkliste: die 26 Zutaten der Rezepte stehen mit Menge 0 drin, eigene Einträge kommen manuell dazu
+- Vorrat startet als Einkaufs-Checkliste: die 15 Zutaten des Plans (mit Wochenmenge im Namen) stehen mit Menge 0 drin, eigene Einträge kommen manuell dazu
 - +/- Stepper pro Eintrag, dazu eine einstellbare Schwelle ("knapp ab"): erreicht die Menge die Schwelle, gilt der Eintrag als knapp und wandert automatisch in die Einkaufsliste. Neue Einträge starten bei Menge 2 mit Schwelle 1, warnen also bevor es leer ist
 - Einkaufsliste aus Auto-Einträgen + manuellen Einträgen, mit Badge für offene Posten und Kopieren als Text
-- Der Vorrat liegt unter `mealtracker_pantry_v2`; ein alter Eintrag unter `mealtracker_pantry` wird beim Start verworfen.
+- Der Vorrat liegt unter `mealtracker_pantry_v3`; alte Einträge unter `mealtracker_pantry` und `mealtracker_pantry_v2` werden beim Start verworfen.
 
 **Mehr**
 - Wochenübersicht der letzten 7 Tage: Training (💪), abgehakte Mahlzeiten, Streak, Ø Kcal und Ø Protein
@@ -142,7 +141,7 @@ Wenn echter Schutz gewünscht ist: statt GitHub Pages auf **Netlify** oder **Ver
 
 - Übungen über die UI hinzufügen/umbenennen/löschen (aktuell fest in `WORKOUTS`)
 - Eigene Rezepte über die UI anlegen statt in `POOLS`
-- Trainingsplan-Varianten (Upper/Lower, Ganzkörper) neben PPL
+- Weitere Trainingsplan-Varianten (PPL, Ganzkörper) neben dem 4er-Split
 - Supersätze/Drop-Sets als eigene Satz-Typen (JEFIT-Feature)
 - Fortschrittsfotos (wie bei JEFIT) — technisch machbar über `localStorage`/IndexedDB, aber Speicherplatz im Browser ist begrenzt
 - Sparklines pro Körpermaß statt nur Zahl + Trend
