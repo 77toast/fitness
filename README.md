@@ -35,7 +35,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `fitnesstracker_workout_<YYYY-MM-DD>` | welcher Trainingstag heute gewählt ist | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_history` | `{ übungsId: [ { date, sets: [{kg, reps, rpe?}] } ] }` – gesamte Trainingshistorie, `rpe` optional | nie |
 | `mealtracker_pantry_v3` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
-| `fitnesstracker_plan_version` | Planversion; beim Wechsel auf Version 3 werden einmalig alte Tagesziele und abgehakte Listeneinträge verworfen | einmalig |
+| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0 | einmalig |
 | `mealtracker_shop_manual` | manuell hinzugefügte Einkaufslisten-Einträge als `{id, name}` | nie |
 | `mealtracker_shop_checked` | abgehakte Einkaufslisten-Einträge | nie |
 | `mealtracker_expanded` / `mealtracker_switchopen` | UI-State (offene Rezepte/Auswahl-Panels) | nie |
