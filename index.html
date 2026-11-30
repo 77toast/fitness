@@ -815,7 +815,8 @@ const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
 // Einmalige Migration auf den neuen Plan: alte eigene Tagesziele
 // (2760 kcal / 262g Protein) passen nicht mehr und werden verworfen.
 const LS_PLAN_VERSION = "fitnesstracker_plan_version";
-const PLAN_VERSION = 3;
+const PLAN_VERSION = 4;
+const LONG_LASTING_KEYS = ["erdnussbutter", "whey", "tkhaehnchen", "oel", "sojasauce", "gewuerze"];
 const LS_SHOP_MANUAL = "mealtracker_shop_manual";
 const LS_SHOP_CHECKED = "mealtracker_shop_checked";
 const LS_EXPANDED = "mealtracker_expanded";
@@ -899,23 +900,25 @@ function cleanupOldDayKeys() {
 /* Startliste mit genau den Zutaten des Plans — bewusst alle mit Menge 0.
    Der Vorrat behauptet also nicht, du hättest etwas da: alles steht sofort
    auf der Einkaufsliste und du zählst hoch, was du gekauft hast. "knapp ab"
-   ist so gesetzt, dass rechtzeitig für die nächste Woche nachgekauft wird. */
+   ist so gesetzt, dass rechtzeitig für die nächste Woche nachgekauft wird.
+   Langlebiges (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) steht auf 0:
+   es landet erst auf der Liste, wenn es wirklich leer ist. */
 const DEFAULT_PANTRY = [
   { key: "haferflocken",  name: "Haferflocken (2 Pck./Woche)",              unit: "Packung (500g)", qty: 0, low: 1 },
   { key: "milch",         name: "Milch 1,5% (6 l/Woche)",    unit: "Liter",          qty: 0, low: 2 },
   { key: "banane",        name: "Banane (7/Woche)",          unit: "Stück",          qty: 0, low: 2 },
-  { key: "erdnussbutter", name: "Erdnussbutter (1 Glas/2,5 Wo.)", unit: "Glas (350g)",    qty: 0, low: 1 },
-  { key: "whey",          name: "Whey (1 kg/3 Wochen)",      unit: "Dose (1kg)",     qty: 0, low: 1 },
+  { key: "erdnussbutter", name: "Erdnussbutter (1 Glas/2,5 Wo.)", unit: "Glas (350g)",    qty: 0, low: 0 },
+  { key: "whey",          name: "Whey (1 kg/3 Wochen)",      unit: "Dose (1kg)",     qty: 0, low: 0 },
   { key: "reis",          name: "Reis (1 kg/Woche)",         unit: "kg",             qty: 0, low: 1 },
-  { key: "tkhaehnchen",   name: "TK-Hähnchenbrust (1 kg/2 Wo.)", unit: "Beutel (1kg)",   qty: 0, low: 1 },
+  { key: "tkhaehnchen",   name: "TK-Hähnchenbrust (1 kg/2 Wo.)", unit: "Beutel (1kg)",   qty: 0, low: 0 },
   { key: "thunfisch",     name: "Thunfisch natur (3-4 Dosen/Woche)", unit: "Dose",           qty: 0, low: 3 },
   { key: "mais",          name: "Mais (2 Dosen/Woche)",      unit: "Dose",           qty: 0, low: 1 },
   { key: "gurke",         name: "Gurke (7/Woche)",           unit: "Stück",          qty: 0, low: 2 },
   { key: "eier",          name: "Eier (21/Woche)",           unit: "Stück",          qty: 0, low: 6 },
   { key: "vollkornbrot",  name: "Vollkornbrot (1,5 Laibe/Woche)", unit: "Laib",           qty: 0, low: 1 },
-  { key: "oel",           name: "Rapsöl",                    unit: "Flasche",        qty: 0, low: 1 },
-  { key: "sojasauce",     name: "Sojasauce",                 unit: "Flasche",        qty: 0, low: 1 },
-  { key: "gewuerze",      name: "Salz + Paprikapulver",      unit: "Packung",        qty: 0, low: 1 }
+  { key: "oel",           name: "Rapsöl",                    unit: "Flasche",        qty: 0, low: 0 },
+  { key: "sojasauce",     name: "Sojasauce",                 unit: "Flasche",        qty: 0, low: 0 },
+  { key: "gewuerze",      name: "Salz + Paprikapulver",      unit: "Packung",        qty: 0, low: 0 }
 ];
 function loadPantry() {
   try {
@@ -2652,11 +2655,22 @@ if ("serviceWorker" in navigator) {
 }
 
 initGate();
-if (Number(localStorage.getItem(LS_PLAN_VERSION)) !== PLAN_VERSION) {
-  localStorage.removeItem(LS_GOALS);
-  localStorage.removeItem(LS_SHOP_CHECKED);
+(function migratePlan() {
+  const v = Number(localStorage.getItem(LS_PLAN_VERSION)) || 0;
+  if (v < 3) {
+    localStorage.removeItem(LS_GOALS);
+    localStorage.removeItem(LS_SHOP_CHECKED);
+  }
+  if (v < 4) {
+    // Langlebiges erst bei 0 als knapp markieren (nur wo die alte Standard-Schwelle 1 noch steht)
+    const pantry = readJSON(LS_PANTRY, null);
+    if (Array.isArray(pantry)) {
+      pantry.forEach(item => { if (LONG_LASTING_KEYS.includes(item.key) && item.low === 1) item.low = 0; });
+      writeJSON(LS_PANTRY, pantry);
+    }
+  }
   localStorage.setItem(LS_PLAN_VERSION, String(PLAN_VERSION));
-}
+})();
 cleanupOldDayKeys();
 renderDate();
 renderToday();
