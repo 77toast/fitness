@@ -633,18 +633,24 @@ function initGate() {
 
 const POOLS = {
   fruehstueck: [
-    { id: "porridge", title: "Porridge mit Banane", short: "Mikrowelle, 3 Minuten",
-      kcal: 706, protein: 28, carbs: 93, fat: 21,
+    { id: "porridge", title: "Porridge mit Banane, Whey & Beeren", short: "Mikrowelle, 3 Minuten",
+      kcal: 850, protein: 43, carbs: 100, fat: 28,
       ingredients: [
         { name: "Haferflocken", amount: "100g", pantryKey: "haferflocken" },
         { name: "Milch 1,5%", amount: "250ml", pantryKey: "milch" },
         { name: "Banane", amount: "1 Stück", pantryKey: "banane" },
-        { name: "Erdnussbutter", amount: "20g", pantryKey: "erdnussbutter" }
+        { name: "Erdnussbutter", amount: "20g", pantryKey: "erdnussbutter" },
+        { name: "Whey", amount: "1/2 Messlöffel (~15g)", pantryKey: "whey" },
+        { name: "Mandelmus", amount: "1 TL (~10g)", pantryKey: "mandelmus" },
+        { name: "TK-Beeren", amount: "eine Handvoll (~50g)", pantryKey: "beeren" },
+        { name: "Zimt", amount: "1 Prise", pantryKey: "gewuerze" }
       ],
       steps: [
         "Haferflocken und Milch in eine große Schüssel, sonst läuft es über.",
         "2 Minuten bei 800 W, umrühren, nochmal 1 Minute.",
-        "Banane reinschneiden, Erdnussbutter drauf."
+        "Kurz abkühlen lassen, dann Whey unterrühren (heiß klumpt es).",
+        "Banane reinschneiden, Erdnussbutter, Mandelmus und Beeren drauf, Zimt drüber.",
+        "Whey, Mandelmus, Beeren und Zimt sind grobe Schätzwerte, so wie du sie nach Gefühl nimmst."
       ] }
   ],
   shake_am: [
@@ -657,10 +663,10 @@ const POOLS = {
       steps: [ "Kalte Milch in den Shaker, Whey dazu, schütteln." ] }
   ],
   mittag: [
-    { id: "bowl_chicken", title: "Reis-Bowl mit Hähnchen", short: "",
-      kcal: 767, protein: 48, carbs: 110, fat: 14,
+    { id: "bowl_chicken", title: "Nudel-Bowl mit Hähnchen", short: "",
+      kcal: 764, protein: 56, carbs: 101, fat: 15,
       ingredients: [
-        { name: "Reis", amount: "125g roh", pantryKey: "reis" },
+        { name: "Nudeln", amount: "125g trocken (wird ~310g gekocht)", pantryKey: "nudeln" },
         { name: "TK-Hähnchenbrust", amount: "150g roh", pantryKey: "tkhaehnchen" },
         { name: "Mais", amount: "70g", pantryKey: "mais" },
         { name: "Gurke", amount: "1/2", pantryKey: "gurke" },
@@ -669,16 +675,16 @@ const POOLS = {
       ],
       steps: [
         "Kalt aus der Box, kein Aufwärmen. 3 Tage Hähnchen, dann 3 Tage Thunfisch, immer im Wechsel.",
-        "Kochen (alle 3 Tage, ca. 25 Min.): 375g Reis mit doppelter Menge Wasser und Salz aufkochen, Deckel drauf, 12-15 Min. auf kleiner Stufe.",
-        "Reis sofort flach auf einem Teller ausbreiten, damit er schnell abkühlt, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
+        "Kochen (alle 3 Tage, ca. 15 Min.): 375g Nudeln trocken abwiegen, in reichlich Salzwasser nach Packung kochen (9-10 Min.), abgießen und kalt abspülen. Gekocht sind das ca. 940g, also ca. 310g pro Box, nicht mehr.",
+        "Nudeln mit einem Schuss Öl mischen, damit sie nicht kleben, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
         "Hähnchen: 450g am Abend vorher zum Auftauen in den Kühlschrank. In Stücke schneiden, mit Öl, Salz und Paprika mischen, Airfryer 180°C, 14-18 Min., nach der Hälfte schütteln. Innen nicht mehr rosa. Abgekühlt auf die 3 Boxen verteilen.",
         "Am Abend vorher (3 Min.): Box aus dem Kühlschrank, halbe Gurke klein schneiden, Öl und Sojasauce drüber, umrühren, zurück in den Kühlschrank.",
         "Morgens Box einpacken. Kein Kühlschrank vor Ort: Kühltasche mit Kühlakku."
       ] },
-    { id: "bowl_tuna", title: "Reis-Bowl mit Thunfisch", short: "",
-      kcal: 756, protein: 47, carbs: 110, fat: 13,
+    { id: "bowl_tuna", title: "Nudel-Bowl mit Thunfisch", short: "",
+      kcal: 753, protein: 55, carbs: 101, fat: 14,
       ingredients: [
-        { name: "Reis", amount: "125g roh", pantryKey: "reis" },
+        { name: "Nudeln", amount: "125g trocken (wird ~310g gekocht)", pantryKey: "nudeln" },
         { name: "Thunfisch natur", amount: "1 Dose (ca. 140g abgetropft)", pantryKey: "thunfisch" },
         { name: "Mais", amount: "70g", pantryKey: "mais" },
         { name: "Gurke", amount: "1/2", pantryKey: "gurke" },
@@ -687,8 +693,8 @@ const POOLS = {
       ],
       steps: [
         "Kalt aus der Box, kein Aufwärmen. 3 Tage Thunfisch, dann wieder 3 Tage Hähnchen.",
-        "Kochen (alle 3 Tage, ca. 20 Min.): 375g Reis mit doppelter Menge Wasser und Salz aufkochen, Deckel drauf, 12-15 Min. auf kleiner Stufe.",
-        "Reis sofort flach ausbreiten, damit er schnell abkühlt, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
+        "Kochen (alle 3 Tage, ca. 15 Min.): 375g Nudeln trocken abwiegen, in reichlich Salzwasser nach Packung kochen (9-10 Min.), abgießen und kalt abspülen. Gekocht sind das ca. 940g, also ca. 310g pro Box, nicht mehr.",
+        "Nudeln mit einem Schuss Öl mischen, damit sie nicht kleben, dann mit Mais in 3 Boxen. Hält im Kühlschrank max. 3 Tage.",
         "Am Abend vorher (3 Min.): Box aus dem Kühlschrank, Thunfisch abgießen und drauf, halbe Gurke klein schneiden, Öl und Sojasauce drüber, umrühren, zurück in den Kühlschrank.",
         "Gemischt mit Thunfisch spätestens am nächsten Mittag essen. Kein Kühlschrank vor Ort: Kühltasche mit Kühlakku."
       ] }
@@ -734,7 +740,7 @@ function bowlInfo(date) {
 function setBowlShorts() {
   const info = bowlInfo();
   const cook = info.cookTonight
-    ? " · Heute Abend kochen: " + (info.nextChicken ? "Reis + 450g Hähnchen" : "nur Reis (Thunfisch-Block)")
+    ? " · Heute Abend kochen: " + (info.nextChicken ? "Nudeln + 450g Hähnchen" : "nur Nudeln (Thunfisch-Block)")
     : "";
   POOLS.mittag.forEach(o => {
     const name = o.id === "bowl_chicken" ? "Hähnchen" : "Thunfisch";
@@ -808,7 +814,7 @@ const WORKOUTS = {
   ]}
 };
 
-// Key auf _v3 gezogen: mit dem neuen Essensplan (Porridge, Reis-Bowl,
+// Key auf _v3 gezogen: mit dem neuen Essensplan (Porridge, Nudel-Bowl,
 // Spiegeleier, 2 Shakes) wird der alte Vorrat einmalig verworfen.
 const LS_PANTRY = "mealtracker_pantry_v3";
 const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
@@ -816,7 +822,7 @@ const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
 // (2760 kcal / 262g Protein) passen nicht mehr und werden verworfen.
 const LS_PLAN_VERSION = "fitnesstracker_plan_version";
 const PLAN_VERSION = 4;
-const LONG_LASTING_KEYS = ["erdnussbutter", "whey", "tkhaehnchen", "oel", "sojasauce", "gewuerze"];
+const LONG_LASTING_KEYS = ["erdnussbutter", "mandelmus", "whey", "tkhaehnchen", "oel", "sojasauce", "gewuerze"];
 const LS_SHOP_MANUAL = "mealtracker_shop_manual";
 const LS_SHOP_CHECKED = "mealtracker_shop_checked";
 const LS_EXPANDED = "mealtracker_expanded";
@@ -909,7 +915,9 @@ const DEFAULT_PANTRY = [
   { key: "banane",        name: "Banane (7/Woche)",          unit: "Stück",          qty: 0, low: 2 },
   { key: "erdnussbutter", name: "Erdnussbutter (1 Glas/2,5 Wo.)", unit: "Glas (350g)",    qty: 0, low: 0 },
   { key: "whey",          name: "Whey (1 kg/3 Wochen)",      unit: "Dose (1kg)",     qty: 0, low: 0 },
-  { key: "reis",          name: "Reis (1 kg/Woche)",         unit: "kg",             qty: 0, low: 1 },
+  { key: "mandelmus",     name: "Mandelmus",                 unit: "Glas (250g)",    qty: 0, low: 0 },
+  { key: "beeren",        name: "TK-Beeren (1 Beutel/Woche)", unit: "Beutel (300g)",  qty: 0, low: 1 },
+  { key: "nudeln",        name: "Nudeln (1 kg/Woche)",       unit: "Packung (500g)", qty: 0, low: 1 },
   { key: "tkhaehnchen",   name: "TK-Hähnchenbrust (1 kg/2 Wo.)", unit: "Beutel (1kg)",   qty: 0, low: 0 },
   { key: "thunfisch",     name: "Thunfisch natur (3-4 Dosen/Woche)", unit: "Dose",           qty: 0, low: 3 },
   { key: "mais",          name: "Mais (2 Dosen/Woche)",      unit: "Dose",           qty: 0, low: 1 },
@@ -918,14 +926,24 @@ const DEFAULT_PANTRY = [
   { key: "vollkornbrot",  name: "Vollkornbrot (1,5 Laibe/Woche)", unit: "Laib",           qty: 0, low: 1 },
   { key: "oel",           name: "Rapsöl",                    unit: "Flasche",        qty: 0, low: 0 },
   { key: "sojasauce",     name: "Sojasauce",                 unit: "Flasche",        qty: 0, low: 0 },
-  { key: "gewuerze",      name: "Salz + Paprikapulver",      unit: "Packung",        qty: 0, low: 0 }
+  { key: "gewuerze",      name: "Salz, Paprikapulver, Zimt",      unit: "Packung",        qty: 0, low: 0 }
 ];
 function loadPantry() {
   try {
     const raw = localStorage.getItem(LS_PANTRY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        /* Planänderungen einmalig in den gespeicherten Vorrat übernehmen:
+           Reis raus, Nudeln/Mandelmus/Beeren rein. */
+        let out = parsed.filter(i => !(i && i.key === "reis"));
+        let changed = out.length !== parsed.length;
+        for (const k of ["nudeln", "mandelmus", "beeren"]) {
+          if (!out.some(i => i && i.key === k)) { out.push({ ...DEFAULT_PANTRY.find(d => d.key === k) }); changed = true; }
+        }
+        if (changed) savePantry(out);
+        return out;
+      }
     } else {
       const seeded = DEFAULT_PANTRY.map(item => ({ ...item }));
       savePantry(seeded);
