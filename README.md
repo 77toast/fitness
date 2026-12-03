@@ -4,7 +4,7 @@ Persönlicher Meal-Prep- und Trainings-Tracker als statische Single-Page-Webseit
 
 ## Zweck
 
-Günstiger Essensplan, der jeden Tag gleich ist (Porridge, Reis-Bowl mit Hähnchen oder Thunfisch, Spiegeleier auf Brot, 2 Shakes) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
+Günstiger Essensplan, der jeden Tag gleich ist (Porridge mit Whey, Mandelmus und Beeren, Nudel-Bowl mit Hähnchen oder Thunfisch, Spiegeleier auf Brot, 2 Shakes) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
 
 ## Tech-Stack
 
@@ -56,9 +56,9 @@ Die Trainings**historie** liegt bewusst nicht im Tages-Key – sie überlebt den
 
 **Heute**
 - Fünf Essenszeiten, jeden Tag gleich. Zusammen ca. **2450 kcal · 160g Protein · 280g Carbs · 68g Fett** (für 60 kg, Muskelaufbau):
-  - **Morgens**: Porridge aus der Mikrowelle (100g Hafer, 250ml Milch, Banane, Erdnussbutter)
+  - **Morgens**: Porridge aus der Mikrowelle (100g Hafer, 250ml Milch, Banane, Erdnussbutter, dazu Whey, Mandelmus, TK-Beeren und Zimt als grobe Schätzwerte)
   - **Shake 1**: 30g Whey + 300ml Milch
-  - **Mittag**: kalte Reis-Bowl aus der Box (Reis, Mais, Gurke, Öl, Sojasauce) mit 150g Hähnchen oder 1 Dose Thunfisch — 3 Tage Hähnchen, 3 Tage Thunfisch im Wechsel, gekocht wird alle 3 Tage
+  - **Mittag**: kalte Nudel-Bowl aus der Box (125g trockene Nudeln pro Box, ca. 310g gekocht, Mais, Gurke, Öl, Sojasauce) mit 150g Hähnchen oder 1 Dose Thunfisch — 3 Tage Hähnchen, 3 Tage Thunfisch im Wechsel, gekocht wird alle 3 Tage
   - **Abend**: 3 Spiegeleier auf 2 Scheiben Vollkornbrot, Gurke
   - **Shake 2**: 15g Whey + 300ml Milch
 
