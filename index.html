@@ -631,13 +631,12 @@ function initGate() {
 const NUDELN_KOCHEN = g => `Kochen (alle 3 Tage): ${g}g Nudeln trocken abwiegen, in reichlich Salzwasser nach Packung kochen, abgießen, kalt abspülen und mit einem Schuss Öl mischen. Auf 3 Boxen verteilen, hält im Kühlschrank 3 Tage.`;
 const POOLS = {
   fruehstueck: [
-    { id: "porridge", title: "Porridge mit Banane, Whey & Beeren", short: "Mikrowelle, 3 Minuten", cost: 1.9,
-      kcal: 910, protein: 55, carbs: 101, fat: 29,
+    { id: "porridge", title: "Porridge mit Banane, Whey & Beeren", short: "Mikrowelle, 3 Minuten", cost: 1.75,
+      kcal: 788, protein: 50, carbs: 98, fat: 19,
       ingredients: [
         { name: "Haferflocken", amount: "100g", pantryKey: "haferflocken" },
         { name: "Milch 1,5%", amount: "250ml", pantryKey: "milch" },
         { name: "Banane", amount: "1 Stück", pantryKey: "banane" },
-        { name: "Erdnussbutter", amount: "20g", pantryKey: "erdnussbutter" },
         { name: "Whey", amount: "1 Messlöffel (~30g)", pantryKey: "whey" },
         { name: "Mandelmus", amount: "1 TL (~10g)", pantryKey: "mandelmus" },
         { name: "TK-Beeren", amount: "eine Handvoll (~50g)", pantryKey: "beeren" },
@@ -647,7 +646,7 @@ const POOLS = {
         "Haferflocken und Milch in eine große Schüssel, sonst läuft es über.",
         "2 Minuten bei 800 W, umrühren, nochmal 1 Minute.",
         "Kurz abkühlen lassen, dann Whey unterrühren (heiß klumpt es).",
-        "Banane reinschneiden, Erdnussbutter, Mandelmus und Beeren drauf, Zimt drüber.",
+        "Banane reinschneiden, Mandelmus und Beeren drauf, Zimt drüber.",
         "Whey, Mandelmus, Beeren und Zimt sind grobe Schätzwerte, so wie du sie nach Gefühl nimmst."
       ] }
   ],
@@ -741,13 +740,14 @@ const POOLS = {
       ] }
   ],
   shake_pm: [
-    { id: "brot_pb", title: "Erdnussbutter-Brot", short: "Nachmittags oder vor dem Training", cost: 0.4,
-      kcal: 372, protein: 14, carbs: 43, fat: 15,
+    { id: "brot_kaese", title: "Käsebrot und Banane", short: "Nachmittags oder vor dem Training", cost: 0.85,
+      kcal: 505, protein: 21, carbs: 64, fat: 16,
       ingredients: [
         { name: "Vollkornbrot", amount: "2 Scheiben", pantryKey: "vollkornbrot" },
-        { name: "Erdnussbutter", amount: "25g", pantryKey: "erdnussbutter" }
+        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" },
+        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
       ],
-      steps: [ "Brot toasten, Erdnussbutter drauf." ] },
+      steps: [ "Brot nach Lust toasten, Käse drauf, Banane dazu." ] },
     { id: "shake2", title: "Kleiner Shake", short: "Wenn du keinen Hunger auf Brot hast", cost: 0.65,
       kcal: 200, protein: 22, carbs: 16, fat: 5,
       ingredients: [
@@ -848,7 +848,7 @@ const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
 // Einmalige Migration auf den neuen Plan: alte eigene Tagesziele
 // (2760 kcal / 262g Protein) passen nicht mehr und werden verworfen.
 const LS_PLAN_VERSION = "fitnesstracker_plan_version";
-const PLAN_VERSION = 5;
+const PLAN_VERSION = 6;
 const LONG_LASTING_KEYS = ["erdnussbutter", "mandelmus", "whey", "tkhaehnchen", "oel", "sojasauce", "gewuerze"];
 const LS_SHOP_MANUAL = "mealtracker_shop_manual";
 const LS_SHOP_CHECKED = "mealtracker_shop_checked";
@@ -956,8 +956,7 @@ function cleanupOldDayKeys() {
 const DEFAULT_PANTRY = [
   { key: "haferflocken",  name: "Haferflocken (3 Pck./2 Wochen)",   unit: "Packung (500g)", qty: 0, low: 1 },
   { key: "milch",         name: "Milch 1,5% (4 l/Woche)",         unit: "Liter",          qty: 0, low: 2 },
-  { key: "banane",        name: "Banane (7/Woche)",                 unit: "Stück",          qty: 0, low: 2 },
-  { key: "erdnussbutter", name: "Erdnussbutter (1 Glas/Woche)",     unit: "Glas (350g)",    qty: 0, low: 0 },
+  { key: "banane",        name: "Banane (14/Woche)",                 unit: "Stück",          qty: 0, low: 2 },
   { key: "whey",          name: "Whey (1 kg/3 Wochen)",           unit: "Dose (1kg)",     qty: 0, low: 0 },
   { key: "mandelmus",     name: "Mandelmus (1 Glas/3-4 Wochen)",    unit: "Glas (250g)",    qty: 0, low: 0 },
   { key: "beeren",        name: "TK-Beeren (1 Beutel/Woche)",       unit: "Beutel (300g)",  qty: 0, low: 0 },
@@ -969,12 +968,13 @@ const DEFAULT_PANTRY = [
   { key: "moehren",       name: "Möhren (1 kg/Woche)",              unit: "Beutel (1kg)",   qty: 0, low: 0 },
   { key: "eier",          name: "Eier (21/Woche)",                  unit: "Stück",          qty: 0, low: 6 },
   { key: "vollkornbrot",  name: "Vollkornbrot (3 Laibe/Woche)",     unit: "Laib (500g)",    qty: 0, low: 1 },
+  { key: "kaese",         name: "Gouda in Scheiben (350g/Woche)",   unit: "Packung (400g)", qty: 0, low: 0 },
   { key: "oel",           name: "Rapsöl",                           unit: "Flasche",        qty: 0, low: 0 },
   { key: "sojasauce",     name: "Sojasauce",                        unit: "Flasche",        qty: 0, low: 0 },
   { key: "gewuerze",      name: "Salz, Paprikapulver, Zimt",        unit: "Packung",        qty: 0, low: 0 }
 ];
 // Zutaten früherer Pläne, die es im aktuellen nicht mehr gibt
-const DROPPED_KEYS = ["reis", "thunfisch", "gurke"];
+const DROPPED_KEYS = ["reis", "erdnussbutter", "thunfisch", "gurke"];
 function loadPantry() {
   try {
     const raw = localStorage.getItem(LS_PANTRY);
@@ -1111,7 +1111,7 @@ const PICS = {
   bowl_tuna: bowl("#d3e6f5", "#1d5c92", noodles + `<g fill="#e8a79b"><path d="M20 24l8-5 6 4-7 5z"/><path d="M30 29l7-5 7 3-7 6z"/></g><path d="M23 24l6-3M33 29l6-3" stroke="#c77c70" stroke-width="1.4" stroke-linecap="round"/>`),
   shake_banane: shaker("#fff0b8", "#f3d27a", 28),
   bowl_lentil: bowl("#ffe0cf", "#8c2f39", `<ellipse cx="33" cy="28" rx="22" ry="9" fill="#ffd978"/><path d="M13 28c5-8 10 5 15-2s9 6 14 0 7 4 11 1" fill="none" stroke="#e9ac34" stroke-width="2.2" stroke-linecap="round"/><path d="M20 26c3-8 23-9 27-1 2 6-6 9-14 9s-15-2-13-8z" fill="#d9482b"/><g fill="#f58a4b"><circle cx="27" cy="25" r="2"/><circle cx="34" cy="23" r="2"/><circle cx="40" cy="27" r="2"/><circle cx="32" cy="29" r="2"/></g><path d="M35 21c3-4 7-3 7-3s0 5-5 5z" fill="#5fae57"/>`),
-  brot_pb: `<rect width="66" height="66" fill="#d9ecd2"/><path d="M12 24c-5-9 5-14 21-14s26 5 21 14v26a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#8a4d24"/><path d="M15 24c-4-7 4-11 18-11s22 4 18 11v25a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 15 49z" fill="#d49a5c"/><path d="M19 25c-2-6 5-8 14-8s16 2 14 8c-1 5 2 9 0 15s-6 8-14 8-13-1-14-7 1-11 0-16z" fill="#b8722f"/><path d="M24 27c5-5 13-4 17 0M24 36c6-4 12-3 18 0M26 45c4-3 9-3 13-1" fill="none" stroke="#dca05c" stroke-width="2.5" stroke-linecap="round"/>`,
+  brot_kaese: `<rect width="66" height="66" fill="#d9ecd2"/><path d="M12 24c-5-9 5-14 21-14s26 5 21 14v26a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#8a4d24"/><path d="M15 24c-4-7 4-11 18-11s22 4 18 11v25a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 15 49z" fill="#d49a5c"/><path d="M33 15l21 18-21 18-21-18z" fill="#ffcf3f"/><path d="M54 33L33 51 12 33l2-1.5 19 15.5 19-15.5z" fill="#e5a520"/><g fill="#eab22c"><circle cx="30" cy="27" r="3.5"/><circle cx="39" cy="33" r="2.8"/><circle cx="28" cy="36" r="2.4"/></g>`,
   spiegelei_brot: `<rect width="66" height="66" fill="#ffe6a8"/><path d="M12 24c-5-9 5-14 21-14s26 5 21 14v26a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#9c5b2b"/><path d="M15 24c-4-7 4-11 18-11s22 4 18 11v25a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 15 49z" fill="#d49a5c"/><path d="M19 28c2-9 11-8 15-7s13-1 13 8-3 9-2 14-10 7-15 4-9 1-11-5 1-8 0-14z" fill="#fff"/><circle cx="29" cy="31" r="6.5" fill="#ffb627"/><circle cx="38" cy="40" r="6" fill="#ffa51f"/><circle cx="27" cy="29" r="1.8" fill="#fff8"/><circle cx="36.3" cy="38" r="1.6" fill="#fff8"/>`
 };
 function picOf(id) { return `<svg class="pic" viewBox="0 0 66 66" aria-hidden="true">${PICS[id] || PICS.porridge}</svg>`; }
@@ -2706,7 +2706,7 @@ initGate();
       writeJSON(LS_PANTRY, pantry);
     }
   }
-  if (v < 5) {
+  if (v < 6) {
     // Budget-Aufbauplan: Mengen behalten, Namen anpassen, Neues mit 0 dazu.
     // Gestrichenes nur entfernen, wenn nichts mehr davon da ist.
     const pantry = readJSON(LS_PANTRY, null);
