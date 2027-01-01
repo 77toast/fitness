@@ -4,7 +4,7 @@ Persönlicher Meal-Prep- und Trainings-Tracker als installierbare Web-App (PWA).
 
 ## Zweck
 
-Günstiger Essensplan, der jeden Tag gleich ist (Porridge mit Whey, Mandelmus und Beeren, Nudel-Bowl mit Hähnchen oder Thunfisch, Spiegeleier auf Brot, 2 Shakes) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
+Günstiger Essensplan, der jeden Tag gleich ist (Porridge mit Whey, Mandelmus und Beeren, kleiner Shake, Nudel-Bowl mit Hähnchen oder Linsen-Bolognese, Spiegeleier auf Brot, Erdnussbutter-Brot) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
 
 ## Tech-Stack
 
@@ -20,12 +20,12 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 
 ## Datenmodell (in `index.html`, im `<script>`-Teil)
 
-- `POOLS` – fünf Kategorien (`fruehstueck`, `shake_am`, `mittag`, `abend`, `shake_pm`), jeweils aus `id`, `title`, `short`, `kcal`, `protein`, `carbs`, `fat`, `ingredients[]` (inkl. `pantryKey` zur Verknüpfung mit dem Vorrat) und `steps[]`. Nur `mittag` hat zwei Optionen (Hähnchen- und Thunfisch-Bowl), dort erscheint "Andere Option".
-- `bowlInfo()` – Mittags-Rotation: ab `BOWL_START` (Di 1.12.2026) immer 3 Tage Hähnchen, dann 3 Tage Thunfisch. Wählt die heutige Bowl automatisch vor und steuert die Hinweiskarte "Heute Abend kochen".
-- `SLOTS` – 5 feste Tages-Slots (Morgens, Shake 1, Mittag, Abend, Shake 2), jeder verweist auf einen Pool. `defaultOptionFor()` liefert die Standard-Option, ein gespeicherter Tagesstand mit unbekannter Option wird darauf zurückgesetzt.
-- `DEFAULT_PANTRY` – Startliste mit den 15 Zutaten des Plans, **alle mit Menge 0**, Name mit Wochenmenge (z. B. "Eier (21/Woche)"). Wird nur angelegt, wenn noch nie ein Vorrat gespeichert wurde. Einträge haben `key`, `name`, `unit`, `qty`, `low` (Schwellenwert für "wird knapp").
+- `POOLS` – fünf Kategorien (`fruehstueck`, `shake_am`, `mittag`, `abend`, `shake_pm`), jeweils aus `id`, `title`, `short`, `kcal`, `protein`, `carbs`, `fat`, `ingredients[]` (inkl. `pantryKey` zur Verknüpfung mit dem Vorrat) und `steps[]`. Dazu `cost`, die groben Zutatenkosten in Euro. Gibt es mehrere Optionen, erscheint im Rezept "Andere Variante nehmen".
+- `bowlInfo()` – Mittags-Rotation: ab `BOWL_START` (Di 1.12.2026) immer 3 Tage Hähnchen, dann 3 Tage Linsen. Wählt die heutige Bowl automatisch vor und steuert die Hinweiskarte "Heute Abend kochen".
+- `SLOTS` – 5 feste Tages-Slots (Morgens, Shake, Mittag, Abend, Snack), jeder verweist auf einen Pool. `defaultOptionFor()` liefert die Standard-Option, ein gespeicherter Tagesstand mit unbekannter Option wird darauf zurückgesetzt.
+- `DEFAULT_PANTRY` – Startliste mit den 18 Zutaten des Plans, **alle mit Menge 0**, Name mit Wochenmenge (z. B. "Eier (21/Woche)"). Wird nur angelegt, wenn noch nie ein Vorrat gespeichert wurde. Einträge haben `key`, `name`, `unit`, `qty`, `low` (Schwellenwert für "wird knapp").
 - `pantryKeyFor(name, existing)` leitet den `key` aus dem eingegebenen Namen ab (kleingeschrieben, Umlaute transliteriert, Sonderzeichen raus): "Hähnchen" → `haehnchen`. Genau diese Slugs stehen als `pantryKey` an den Zutaten in `POOLS`, dadurch greift die "vorhanden"/"wenig da"-Anzeige in den Rezepten, sobald du die Zutat unter ihrem normalen Namen anlegst. Zutaten ohne passenden Vorratseintrag zeigen einfach kein Label.
-- `WORKOUTS` – vier Trainingstage (`oa`, `ua`, `ob`, `ub` = Oberkörper A, Unterkörper A, Oberkörper B, Unterkörper B), Reihenfolge in `DAY_ORDER`. Je `label`, `short` und `exercises[]` aus `id`, `name`, `sets`, `reps`, `mg` und `alts[]`. Übungen, die an zwei Tagen vorkommen (Face Pulls, Ab-Roller, Pull-throughs), haben am B-Tag eine eigene ID mit `_b`, damit die Rotation eindeutig bleibt.
+- `WORKOUTS` – vier Trainingstage (`oa`, `ua`, `ob`, `ub` = Oberkörper A, Unterkörper A, Oberkörper B, Unterkörper B), Reihenfolge in `DAY_ORDER`. Je `label`, `short` und `exercises[]` aus `id`, `name`, `sets`, `reps`, `mg` und `alts[]`. Übungen, die an zwei Tagen vorkommen (Beinbeuger), haben am B-Tag eine eigene ID mit `_b`, damit die Rotation eindeutig bleibt.
 
 ## State / Storage-Keys (localStorage)
 
@@ -35,7 +35,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `fitnesstracker_workout_<YYYY-MM-DD>` | welcher Trainingstag heute gewählt ist | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_history` | `{ übungsId: [ { date, sets: [{kg, reps, rpe?}] } ] }` – gesamte Trainingshistorie, `rpe` optional | nie |
 | `mealtracker_pantry_v3` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
-| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0 | einmalig |
+| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0, v5 stellt den Vorrat auf den Budget-Aufbauplan um (Mengen bleiben) | einmalig |
 | `mealtracker_shop_manual` | manuell hinzugefügte Einkaufslisten-Einträge als `{id, name}` | nie |
 | `mealtracker_shop_checked` | abgehakte Einkaufslisten-Einträge | nie |
 | `mealtracker_expanded` / `mealtracker_switchopen` | UI-State (offene Rezepte/Auswahl-Panels) | nie |
@@ -66,9 +66,9 @@ Navigation unten mit vier Bereichen (`today`, `workout`, `shop`, `more`, jeweils
 ## Aktueller Funktionsumfang
 
 **Heute**
-- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (**2655 kcal · 196g Protein · 279g Carbs · 78g Fett** mit Hähnchen-Bowl)
+- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (Budget-Aufbauplan für 60 kg: **ca. 2750 kcal · 152-164g Protein · 311-326g Carbs · 85g Fett, grob 4,95-5,50 € am Tag**)
 - Wochenleiste: die letzten 7 Tage mit Kalorienring. Antippen öffnet den Tag zum Anschauen und Nachtragen. Von Tagen vor dieser Funktion gibt es nur die Summe aus dem Tageslog
-- Fünf Essenszeiten, jeden Tag gleich: Porridge, Whey-Shake, kalte Nudel-Bowl (3 Tage Hähnchen, 3 Tage Thunfisch), Spiegeleier auf Brot, kleiner Shake. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
+- Fünf Essenszeiten, jeden Tag gleich: Porridge, kleiner Whey-Shake, Nudel-Bowl mit Hähnchen oder Linsen-Bolognese (je 3 Tage im Wechsel), Spiegeleier auf Brot, Erdnussbutter-Brot. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
 - Hinweiskarte "Heute Abend kochen" am letzten Tag eines Bowl-Blocks
 - Wasser: Gläser à 250ml antippen
 - **Extras** über den Plus-Knopf: Suche bei Open Food Facts, Barcode-Scan (nur wo der Browser `BarcodeDetector` kann), eigene Eingabe, Schnellauswahl der letzten 10
@@ -79,7 +79,7 @@ Navigation unten mit vier Bereichen (`today`, `workout`, `shop`, `more`, jeweils
 - Gewicht und Wiederholungen mit großen Plus/Minus-Tasten, RPE freiwillig. Dazu letztes Mal, Bestleistung, Steigerungsvorschlag und Rekord-Marke
 - Verlauf mit geschätztem 1RM (Epley) und nachträglich änderbaren Sätzen, Scheiben- und Aufwärmrechner
 - Satzpause (90s / 2min / 3min, Auswahl wird gemerkt) startet nach jedem Satz und bleibt in allen Bereichen sichtbar
-- Sätze pro Muskelgruppe der letzten 7 Tage als Muskelkarte und Balken. Alternativen pro Übung (`alts`) werden unterstützt, aktuell sind keine hinterlegt
+- Sätze pro Muskelgruppe der letzten 7 Tage als Muskelkarte und Balken. Alternativen pro Übung (`alts`) unter "Andere Übung", dort stehen auch die aus dem Plan gestrichenen
 
 **Einkauf**
 - *Liste*: alles Knappe aus dem Vorrat plus eigene Einträge, als Text kopierbar. Die Zahl am Symbol zeigt offene Posten
