@@ -806,14 +806,13 @@ const POOLS = {
       ] }
   ],
   shake_pm: [
-    { id: "brot_kaese", title: "Käsebrot und Banane", short: "Nachmittags oder vor dem Training", cost: 0.85,
-      kcal: 505, protein: 21, carbs: 64, fat: 16,
+    { id: "brot_kaese", title: "3 Käsebrote", short: "Nachmittags oder vor dem Training", cost: 0.85,
+      kcal: 506, protein: 24, carbs: 60, fat: 17,
       ingredients: [
-        { name: "Vollkornbrot", amount: "2 Scheiben", pantryKey: "vollkornbrot" },
-        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" },
-        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+        { name: "Vollkornbrot", amount: "3 Scheiben", pantryKey: "vollkornbrot" },
+        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" }
       ],
-      steps: [ "Brot nach Lust toasten, Käse drauf, Banane dazu." ] },
+      steps: [ "Brot nach Lust toasten, Käse drauf verteilen." ] },
     { id: "shake2", title: "Kleiner Shake", short: "Wenn du keinen Hunger auf Brot hast", cost: 0.65,
       kcal: 200, protein: 22, carbs: 16, fat: 5,
       ingredients: [
@@ -831,22 +830,20 @@ const POOLS = {
         { name: "Gouda", amount: "1 Scheibe (25g)", pantryKey: "kaese" }
       ],
       steps: [ "Brot mit Käse belegen. Passt gut vor dem Schlafen." ] },
-    { id: "plus2", title: "Käsebrot und Banane", short: "Extra-Portion zum Aufbauen", cost: 0.5,
-      kcal: 307, protein: 11, carbs: 44, fat: 8,
+    { id: "plus2", title: "Käsebrot mit doppelt Käse", short: "Extra-Portion zum Aufbauen", cost: 0.55,
+      kcal: 290, protein: 16, carbs: 20, fat: 15,
       ingredients: [
         { name: "Vollkornbrot", amount: "1 Scheibe", pantryKey: "vollkornbrot" },
-        { name: "Gouda", amount: "1 Scheibe (25g)", pantryKey: "kaese" },
-        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" }
       ],
-      steps: [ "Brot mit Käse belegen, Banane dazu." ] },
-    { id: "plus3", title: "2 Käsebrote und Banane", short: "Extra-Portion zum Aufbauen", cost: 0.85,
-      kcal: 505, protein: 21, carbs: 64, fat: 16,
+      steps: [ "Brot mit Käse belegen, geht auch kurz im Airfryer überbacken." ] },
+    { id: "plus3", title: "2 Käsebrote mit extra Käse", short: "Extra-Portion zum Aufbauen", cost: 0.9,
+      kcal: 490, protein: 26, carbs: 40, fat: 24,
       ingredients: [
         { name: "Vollkornbrot", amount: "2 Scheiben", pantryKey: "vollkornbrot" },
-        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" },
-        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+        { name: "Gouda", amount: "3 Scheiben (75g)", pantryKey: "kaese" }
       ],
-      steps: [ "Brote mit Käse belegen, Banane dazu. Geht auch auf zwei Male verteilt." ] }
+      steps: [ "Brote mit Käse belegen, geht auch kurz im Airfryer überbacken." ] }
   ]
 };
 
@@ -948,7 +945,7 @@ const LS_PANTRY_OLD = ["mealtracker_pantry", "mealtracker_pantry_v2"];
 // Einmalige Migration auf den neuen Plan: alte eigene Tagesziele
 // (2760 kcal / 262g Protein) passen nicht mehr und werden verworfen.
 const LS_PLAN_VERSION = "fitnesstracker_plan_version";
-const PLAN_VERSION = 7;
+const PLAN_VERSION = 8;
 const LONG_LASTING_KEYS = ["erdnussbutter", "mandelmus", "whey", "tkhaehnchen", "oel", "sojasauce", "gewuerze"];
 const LS_SHOP_MANUAL = "mealtracker_shop_manual";
 const LS_SHOP_CHECKED = "mealtracker_shop_checked";
@@ -1062,7 +1059,7 @@ function cleanupOldDayKeys() {
 const DEFAULT_PANTRY = [
   { key: "haferflocken",  name: "Haferflocken (3 Pck./2 Wochen)",   unit: "Packung (500g)", qty: 0, low: 1 },
   { key: "milch",         name: "Milch 1,5% (4 l/Woche)",         unit: "Liter",          qty: 0, low: 2 },
-  { key: "banane",        name: "Banane (14/Woche)",                 unit: "Stück",          qty: 0, low: 2 },
+  { key: "banane",        name: "Banane (7/Woche)",                 unit: "Stück",          qty: 0, low: 2 },
   { key: "whey",          name: "Whey (1 kg/3 Wochen)",           unit: "Dose (1kg)",     qty: 0, low: 0 },
   { key: "mandelmus",     name: "Mandelmus (1 Glas/3-4 Wochen)",    unit: "Glas (250g)",    qty: 0, low: 0 },
   { key: "beeren",        name: "TK-Beeren (1 Beutel/Woche)",       unit: "Beutel (300g)",  qty: 0, low: 0 },
@@ -1075,7 +1072,7 @@ const DEFAULT_PANTRY = [
   { key: "passata",       name: "Passierte Tomaten (1 Pck./Woche)", unit: "Packung (500g)", qty: 0, low: 0 },
   { key: "moehren",       name: "Möhren (1 kg/Woche)",              unit: "Beutel (1kg)",   qty: 0, low: 0 },
   { key: "eier",          name: "Eier (7/Woche)",                  unit: "Stück",          qty: 0, low: 6 },
-  { key: "vollkornbrot",  name: "Vollkornbrot (2 Laibe/Woche)",     unit: "Laib (500g)",    qty: 0, low: 1 },
+  { key: "vollkornbrot",  name: "Vollkornbrot (3 Laibe/Woche)",     unit: "Laib (500g)",    qty: 0, low: 1 },
   { key: "kaese",         name: "Gouda in Scheiben (350g/Woche)",   unit: "Packung (400g)", qty: 0, low: 0 },
   { key: "oel",           name: "Rapsöl",                           unit: "Flasche",        qty: 0, low: 0 },
   { key: "sojasauce",     name: "Sojasauce",                        unit: "Flasche",        qty: 0, low: 0 },
@@ -2944,7 +2941,7 @@ initGate();
       writeJSON(LS_PANTRY, pantry);
     }
   }
-  if (v < 7) {
+  if (v < 8) {
     // Budget-Aufbauplan: Mengen behalten, Namen anpassen, Neues mit 0 dazu.
     // Gestrichenes nur entfernen, wenn nichts mehr davon da ist.
     const pantry = readJSON(LS_PANTRY, null);

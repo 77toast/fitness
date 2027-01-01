@@ -35,7 +35,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `fitnesstracker_workout_<YYYY-MM-DD>` | welcher Trainingstag heute gewählt ist | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_history` | `{ übungsId: [ { date, sets: [{kg, reps, rpe?}] } ] }` – gesamte Trainingshistorie, `rpe` optional | nie |
 | `mealtracker_pantry_v3` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
-| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0, v7 stellt den Vorrat auf den Airfryer-Plan um (Mengen bleiben) | einmalig |
+| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0, v8 stellt den Vorrat auf den Airfryer-Plan um (Mengen bleiben) | einmalig |
 | `mealtracker_shop_manual` | manuell hinzugefügte Einkaufslisten-Einträge als `{id, name}` | nie |
 | `mealtracker_shop_checked` | abgehakte Einkaufslisten-Einträge | nie |
 | `mealtracker_expanded` / `mealtracker_switchopen` | UI-State (offene Rezepte/Auswahl-Panels) | nie |
@@ -67,9 +67,9 @@ Navigation unten mit vier Bereichen (`today`, `workout`, `shop`, `more`, jeweils
 ## Aktueller Funktionsumfang
 
 **Heute**
-- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (Budget-Aufbauplan für 60 kg: **ca. 2700-2755 kcal · 151-177g Protein, grob 5,40-6,30 € am Tag**)
+- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (Budget-Aufbauplan für 60 kg: **ca. 2700-2755 kcal · 154-180g Protein, grob 5,40-6,30 € am Tag**)
 - Wochenleiste: die letzten 7 Tage mit Kalorienring. Antippen öffnet den Tag zum Anschauen und Nachtragen. Von Tagen vor dieser Funktion gibt es nur die Summe aus dem Tageslog
-- Fünf Essenszeiten: Porridge, kleiner Whey-Shake, Nudeln mit Hähnchen oder Hackbällchen (je 3 Tage im Wechsel), abends im Wechsel Eier auf Brot, Fischstäbchen oder Hähnchen mit Kartoffelecken aus dem Airfryer, Käsebrot mit Banane. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
+- Fünf Essenszeiten: Porridge, kleiner Whey-Shake, Nudeln mit Hähnchen oder Hackbällchen (je 3 Tage im Wechsel), abends im Wechsel Eier auf Brot, Fischstäbchen oder Hähnchen mit Kartoffelecken aus dem Airfryer, Käsebrote. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
 - Hinweiskarte "Heute Abend auftauen" am zweiten und "Heute Abend Boxen machen" am letzten Tag eines Blocks
 - Wasser: Gläser à 250ml antippen
 - **Extras** über den Plus-Knopf: Suche bei Open Food Facts, Barcode-Scan (nur wo der Browser `BarcodeDetector` kann), eigene Eingabe, Schnellauswahl der letzten 10
