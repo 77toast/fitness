@@ -1,43 +1,57 @@
-import struct, zlib
+"""Erzeugt icon-192.png und icon-512.png: Kalorienring mit Hantel, ohne Abhängigkeiten."""
+import math, pathlib, struct, zlib
 
-BG = (0x0f, 0x12, 0x10)
-ACCENT = (0x9b, 0xc5, 0x3d)
+BG = (0x0B, 0x4A, 0x4F)
+TRACK = (0x2A, 0x6B, 0x70)
+MANGO = (0xFF, 0xB6, 0x27)
+WHITE = (0xFF, 0xFF, 0xFF)
+
+
+def box(x, y, cx, cy, w, h, r):
+    """Abstand zu einem abgerundeten Rechteck (negativ = innen)."""
+    dx, dy = abs(x - cx) - w / 2 + r, abs(y - cy) - h / 2 + r
+    return math.hypot(max(dx, 0), max(dy, 0)) + min(max(dx, dy), 0) - r
+
+
+def arc(x, y, radius, width, start, sweep):
+    """Abstand zu einem Bogen mit runden Enden, Winkel in Grad im Uhrzeigersinn."""
+    a = (math.degrees(math.atan2(y, x)) - start) % 360
+    if a <= sweep:
+        return abs(math.hypot(x, y) - radius) - width / 2
+    ends = (math.radians(start), math.radians(start + sweep))
+    return min(math.hypot(x - radius * math.cos(e), y - radius * math.sin(e)) for e in ends) - width / 2
+
+
+def color(x, y, px):
+    c = BG
+    layers = [
+        (arc(x, y, 0.30, 0.075, 135, 270), TRACK),
+        (arc(x, y, 0.30, 0.075, 135, 195), MANGO),
+        (min(box(x, y, 0, 0, 0.2, 0.045, 0.02),
+             box(x, y, -0.085, 0, 0.05, 0.2, 0.02), box(x, y, 0.085, 0, 0.05, 0.2, 0.02),
+             box(x, y, -0.143, 0, 0.04, 0.12, 0.018), box(x, y, 0.143, 0, 0.04, 0.12, 0.018)), WHITE),
+    ]
+    for dist, col in layers:
+        a = min(1, max(0, 0.5 - dist / px))
+        c = tuple(round(b + (f - b) * a) for b, f in zip(c, col))
+    return bytes(c)
 
 
 def png(path, size):
-    px = [[BG for _ in range(size)] for _ in range(size)]
-
-    # Drei Balken wie die Fortschrittsbalken der App, zentriert im inneren 80%
-    bar_w = int(size * 0.13)
-    gap = int(size * 0.07)
-    heights = [0.30, 0.46, 0.62]
-    total_w = 3 * bar_w + 2 * gap
-    x0 = (size - total_w) // 2
-    base = int(size * 0.72)
-
-    for i, h in enumerate(heights):
-        bx = x0 + i * (bar_w + gap)
-        top = base - int(size * h)
-        for y in range(top, base):
-            for x in range(bx, bx + bar_w):
-                if 0 <= x < size and 0 <= y < size:
-                    px[y][x] = ACCENT
-
-    raw = b"".join(b"\x00" + b"".join(struct.pack("3B", *px[y][x]) for x in range(size)) for y in range(size))
+    px = 1 / size
+    raw = b"".join(
+        b"\x00" + b"".join(color((x + 0.5) * px - 0.5, (y + 0.5) * px - 0.5, px) for x in range(size))
+        for y in range(size))
 
     def chunk(tag, data):
         c = struct.pack(">I", len(data)) + tag + data
         return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 
-    out = b"\x89PNG\r\n\x1a\n"
-    out += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-    out += chunk(b"IDAT", zlib.compress(raw, 9))
-    out += chunk(b"IEND", b"")
-
-    with open(path, "wb") as f:
-        f.write(out)
-    print(path, size, "ok")
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    print(path.name, size, "ok")
 
 
-png(r"C:\Users\yurrg\fitness\icon-192.png", 192)
-png(r"C:\Users\yurrg\fitness\icon-512.png", 512)
+root = pathlib.Path(__file__).resolve().parent.parent
+png(root / "icon-192.png", 192)
+png(root / "icon-512.png", 512)

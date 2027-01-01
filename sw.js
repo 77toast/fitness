@@ -1,6 +1,6 @@
 /* Service Worker: network-first, damit ein neuer Push sofort ankommt und der
    Cache nur einspringt, wenn das Netz weg ist. */
-const CACHE = "fitnesstracker-v1";
+const CACHE = "fitnesstracker-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
