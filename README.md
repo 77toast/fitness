@@ -49,6 +49,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `fitnesstracker_bar_weight` | zuletzt genutztes Stangengewicht im Platten-/Warm-up-Rechner | nie |
 | `fitnesstracker_ex_choice` | `{ slotId: variantenId }` – gewählte Übungs-Variante pro Slot, Standard-Übung wird nicht gespeichert | nie |
 | `fitnesstracker_calc_inputs` | zuletzt genutzte Eingaben des TDEE-Rechners (ohne Gewicht, das kommt vom Gewichts-Tracking) | nie |
+| `fitnesstracker_build` | `{ level, since, snooze }` – Stufe der Extra-Portion (0-3), Datum der letzten Änderung, Hinweis ausgeblendet bis | nie |
 | `fitnesstracker_rest` | gewählte Satzpause in Sekunden | nie |
 | `fitnesstracker_theme` | `auto`, `light` oder `dark` | nie |
 
@@ -86,6 +87,8 @@ Navigation unten mit vier Bereichen (`today`, `workout`, `shop`, `more`, jeweils
 - *Vorrat*: Mengen mit +/−, Schwelle "Knapp ab" pro Zutat. Neue Einträge starten bei Menge 2 mit Schwelle 1
 
 **Fortschritt**
+- *Dein Aufbau*: `buildStatus()` berechnet aus den Wiegungen der letzten 4 Wochen (mindestens 4 über 10 Tage) die Zunahme pro Woche. Unter 0,15 kg schlägt die App die nächste Extra-Portion vor (`POOLS.plus`, 3 Stufen, eigener Slot `plus` im Tagesstand), über 0,4 kg eine Stufe weniger. Wurden im Schnitt unter 90 % des Plans gegessen, kommt stattdessen der Hinweis, erst den Plan zu schaffen. Nach jeder Änderung zählen nur Wiegungen ab diesem Tag
+- Auf *Heute* erscheint der Vorschlag als Karte, sonst nach 3 Tagen ohne Wiegung eine Erinnerung mit Eingabefeld
 - Streak und Rekord, Kalorien der Woche als Balken (grün ab 90 % des Ziels), Gewichtskurve, Körpermaße, 12-Wochen-Übersicht (eine Zeile pro Wochentag), Auszeichnungen
 
 **Einstellungen** (Regler-Symbol)

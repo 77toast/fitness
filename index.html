@@ -164,6 +164,13 @@
   .list-row > div:first-child { flex:1; }
   .list-row b { display:block; font-weight:650; font-size:15px; overflow-wrap:anywhere; }
 
+  .rate { display:block; font-size:25px; font-weight:850; letter-spacing:-.02em; }
+  .scale div { position:relative; height:14px; border-radius:7px; background:var(--soft); margin:12px 0 7px; }
+  .scale i { position:absolute; top:0; bottom:0; background:var(--ok); border-radius:7px; }
+  .scale b { position:absolute; top:-5px; width:10px; height:24px; margin-left:-5px; border-radius:5px; background:var(--ink); border:2px solid var(--card); }
+  .scale p { margin-bottom:10px; }
+  .btn-row .btn { flex:1; }
+
   /* ---- Training ---- */
   .w-hero { display:grid; grid-template-columns:1fr 176px; gap:8px; align-items:center; margin-top:14px; }
   .w-hero strong { display:block; font-size:clamp(20px,6.3vw,31px); white-space:nowrap; line-height:1.05; font-weight:850; letter-spacing:-.03em; margin-bottom:6px; }
@@ -344,6 +351,8 @@
   <div class="wrap two">
     <div class="col">
       <div class="card cook" id="cookCard" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg><div><b>Heute Abend kochen</b><span id="cookText"></span></div></div>
+      <div class="card tip" id="buildTip" hidden><h2>Zeit für eine Anpassung</h2><p id="buildTipText"></p><div class="btn-row"><button class="btn" id="buildGo"></button><button class="btn ghost" id="buildLater" style="flex:0 0 96px">Später</button></div></div>
+      <div class="card" id="weighCard" hidden><h2>Was sagt die Waage?</h2><div class="row"><input type="number" inputmode="decimal" step="0.1" min="30" max="250" id="weighInput" placeholder="Heute in kg" aria-label="Gewicht in kg"><button class="btn" id="weighBtn">Eintragen</button></div></div>
       <div class="card empty-note" id="legacyNote" hidden>Von diesem Tag ist nur die Summe gespeichert, nicht die einzelnen Mahlzeiten.</div>
       <div class="col" id="mealList"></div>
       <p class="small" id="dayCost" style="text-align:center"></p>
@@ -433,6 +442,11 @@
     <div class="col">
       <div class="card"><h2>Kalorien diese Woche</h2><div class="week" id="weekGrid"></div><div class="legend"><span><i style="background:var(--ok)"></i>Ziel erreicht (ab 90 %)</span><span><i style="background:var(--carbs)"></i>Darunter</span></div>
         <div class="tiles"><div><b id="statKcal">–</b>kcal im Schnitt</div><div><b id="statProtein">–</b>Protein im Schnitt</div><div><b id="statWorkouts">0</b>Trainings</div></div>
+      </div>
+      <div class="card"><h2>Dein Aufbau</h2>
+        <strong class="rate" id="buildRate"></strong><div id="buildScale" class="scale"></div><p id="buildText"></p>
+        <p class="small" id="buildLevel" style="margin-top:8px"></p>
+        <button class="btn" id="buildMore" style="margin-top:12px"></button><button class="link-btn" id="buildDown">Eine Stufe weniger</button>
       </div>
       <div class="card"><h2>Gewicht</h2>
         <div class="row"><input type="number" inputmode="decimal" step="0.1" min="0" id="weightInput" placeholder="Heute in kg" aria-label="Gewicht in kg"><button class="btn" id="weightAddBtn">Eintragen</button></div>
@@ -658,6 +672,10 @@ const POOLS = {
         { name: "Milch 1,5%", amount: "300ml", pantryKey: "milch" }
       ],
       steps: [ "Kalte Milch in den Shaker, Whey dazu, schütteln." ] },
+    { id: "shake_wasser", title: "Whey-Shake mit Wasser", short: "Ganz ohne Milch, dafür weniger Kalorien", cost: 0.75,
+      kcal: 118, protein: 24, carbs: 2, fat: 2,
+      ingredients: [ { name: "Whey", amount: "1 Messlöffel (30g)", pantryKey: "whey" } ],
+      steps: [ "300ml kaltes Wasser in den Shaker, Whey dazu, schütteln." ] },
     { id: "shake1", title: "Großer Whey-Shake", short: "Wenn du mehr Hunger hast", cost: 1.05,
       kcal: 259, protein: 34, carbs: 17, fat: 6,
       ingredients: [
@@ -755,6 +773,32 @@ const POOLS = {
         { name: "Milch 1,5%", amount: "300ml", pantryKey: "milch" }
       ],
       steps: [ "Kalte Milch in den Shaker, Whey dazu, schütteln." ] }
+  ],
+  // Extra-Portion, Stufe 1 bis 3 (siehe buildStatus)
+  plus: [
+    { id: "plus1", title: "Käsebrot", short: "Extra-Portion zum Aufbauen", cost: 0.35,
+      kcal: 200, protein: 10, carbs: 20, fat: 8,
+      ingredients: [
+        { name: "Vollkornbrot", amount: "1 Scheibe", pantryKey: "vollkornbrot" },
+        { name: "Gouda", amount: "1 Scheibe (25g)", pantryKey: "kaese" }
+      ],
+      steps: [ "Brot mit Käse belegen. Passt gut vor dem Schlafen." ] },
+    { id: "plus2", title: "Käsebrot und Banane", short: "Extra-Portion zum Aufbauen", cost: 0.5,
+      kcal: 307, protein: 11, carbs: 44, fat: 8,
+      ingredients: [
+        { name: "Vollkornbrot", amount: "1 Scheibe", pantryKey: "vollkornbrot" },
+        { name: "Gouda", amount: "1 Scheibe (25g)", pantryKey: "kaese" },
+        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+      ],
+      steps: [ "Brot mit Käse belegen, Banane dazu." ] },
+    { id: "plus3", title: "2 Käsebrote und Banane", short: "Extra-Portion zum Aufbauen", cost: 0.85,
+      kcal: 505, protein: 21, carbs: 64, fat: 16,
+      ingredients: [
+        { name: "Vollkornbrot", amount: "2 Scheiben", pantryKey: "vollkornbrot" },
+        { name: "Gouda", amount: "2 Scheiben (50g)", pantryKey: "kaese" },
+        { name: "Banane", amount: "1 Stück", pantryKey: "banane" }
+      ],
+      steps: [ "Brote mit Käse belegen, Banane dazu. Geht auch auf zwei Male verteilt." ] }
   ]
 };
 
@@ -784,6 +828,9 @@ const SLOTS = [
   { id: "abend",   label: "Abend",   pool: "abend" },
   { id: "shake2",  label: "Snack", pool: "shake_pm" }
 ];
+// Die Extra-Portion gibt es nur an Tagen, in deren Stand sie steht (s.plus)
+const PLUS_SLOT = { id: "plus", label: "Extra", pool: "plus" };
+function slotsFor(state) { return state.plus ? [...SLOTS, PLUS_SLOT] : SLOTS; }
 function defaultOptionFor(slot) {
   return slot.id === "mittag" ? bowlInfo(viewDate()).optionId : POOLS[slot.pool][0].id;
 }
@@ -868,12 +915,13 @@ const LS_BEST_STREAK = "fitnesstracker_best_streak";
 const LS_BAR_WEIGHT = "fitnesstracker_bar_weight";
 const LS_CALC_INPUTS = "fitnesstracker_calc_inputs";
 const LS_REST = "fitnesstracker_rest";
+const LS_BUILD = "fitnesstracker_build";
 const LS_THEME = "fitnesstracker_theme";
 const KEEP_DAYS = 60; // so lange bleiben einzelne Tage zum Nachschauen erhalten
 
 const BACKUP_KEYS = [LS_PANTRY, LS_SHOP_MANUAL, LS_SHOP_CHECKED, LS_EXPANDED, LS_SWITCH_OPEN,
                      LS_HISTORY, LS_GOALS, LS_WEIGHT, LS_RECENT, LS_DAYLOG, LS_EX_CHOICE,
-                     LS_MEASUREMENTS, LS_BEST_STREAK, LS_BAR_WEIGHT, LS_CALC_INPUTS, LS_REST, LS_THEME];
+                     LS_MEASUREMENTS, LS_BEST_STREAK, LS_BAR_WEIGHT, LS_CALC_INPUTS, LS_REST, LS_THEME, LS_BUILD];
 const BACKUP_PREFIXES = [STORAGE_PREFIX, WORKOUT_PREFIX];
 
 // Verfügbare Scheiben für den Plattenrechner (kg), absteigend sortiert.
@@ -915,6 +963,11 @@ function normalizeDayState(s) {
       s[slot.id].optionId = defaultOptionFor(slot);
     }
   });
+  if (s.plus && !POOLS.plus.some(o => o.id === s.plus.optionId)) delete s.plus;
+  if (!viewDay && !(s.plus && s.plus.done)) { // heute der aktuellen Stufe folgen, Gegessenes bleibt
+    const level = loadBuild().level;
+    if (level) s.plus = { optionId: "plus" + level, done: false }; else delete s.plus;
+  }
   if (!Array.isArray(s.extras)) s.extras = [];
   if (typeof s.water !== "number") s.water = 0;
   return s;
@@ -1104,6 +1157,7 @@ const bowl = (bg, dish, food) => `<rect width="66" height="66" fill="${bg}"/><el
 const noodles = `<ellipse cx="33" cy="28" rx="22" ry="9" fill="#ffd978"/><path d="M13 28c5-8 10 5 15-2s9 6 14 0 7 4 11 1M16 32c6-5 9 4 15 0s10 3 17-2M20 23c5-4 8 4 13 0s8 2 12 1" fill="none" stroke="#e9ac34" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="26" r="2" fill="#ffb300"/><circle cx="36" cy="33" r="2" fill="#ffb300"/><circle cx="45" cy="21" r="2" fill="#ffb300"/><circle cx="48" cy="30" r="4.5" fill="#7fc263"/><circle cx="48" cy="30" r="3" fill="#dff2c8"/>`;
 const PICS = {
   porridge: bowl("#ffd9cc", "#f26a50", `<ellipse cx="33" cy="29" rx="22" ry="8" fill="#f6e3bd"/><g fill="#ffe27a" stroke="#eabf3e" stroke-width="1.200"><ellipse cx="22" cy="27" rx="5.500" ry="3.600"/><ellipse cx="29" cy="32" rx="5.500" ry="3.600"/><ellipse cx="31" cy="25" rx="5.500" ry="3.600"/></g><circle cx="42" cy="27" r="3.800" fill="#7b2d64"/><circle cx="47" cy="30" r="3.400" fill="#c2274f"/><circle cx="41" cy="32.500" r="3.200" fill="#c2274f"/><circle cx="41" cy="26" r="1.100" fill="#fff9"/>`),
+  shake_wasser: shaker("#c9ecf7", "#c99a78", 36),
   shake_klein: shaker("#c9ecf7", "#b9805a", 36),
   shake1: shaker("#c9ecf7", "#b9805a", 30),
   shake2: shaker("#e6dafc", "#f0a7b5", 40),
@@ -1114,13 +1168,13 @@ const PICS = {
   brot_kaese: `<rect width="66" height="66" fill="#d9ecd2"/><path d="M12 24c-5-9 5-14 21-14s26 5 21 14v26a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#8a4d24"/><path d="M15 24c-4-7 4-11 18-11s22 4 18 11v25a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 15 49z" fill="#d49a5c"/><path d="M33 15l21 18-21 18-21-18z" fill="#ffcf3f"/><path d="M54 33L33 51 12 33l2-1.5 19 15.5 19-15.5z" fill="#e5a520"/><g fill="#eab22c"><circle cx="30" cy="27" r="3.5"/><circle cx="39" cy="33" r="2.8"/><circle cx="28" cy="36" r="2.4"/></g>`,
   spiegelei_brot: `<rect width="66" height="66" fill="#ffe6a8"/><path d="M12 24c-5-9 5-14 21-14s26 5 21 14v26a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#9c5b2b"/><path d="M15 24c-4-7 4-11 18-11s22 4 18 11v25a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 15 49z" fill="#d49a5c"/><path d="M19 28c2-9 11-8 15-7s13-1 13 8-3 9-2 14-10 7-15 4-9 1-11-5 1-8 0-14z" fill="#fff"/><circle cx="29" cy="31" r="6.5" fill="#ffb627"/><circle cx="38" cy="40" r="6" fill="#ffa51f"/><circle cx="27" cy="29" r="1.8" fill="#fff8"/><circle cx="36.3" cy="38" r="1.6" fill="#fff8"/>`
 };
-function picOf(id) { return `<svg class="pic" viewBox="0 0 66 66" aria-hidden="true">${PICS[id] || PICS.porridge}</svg>`; }
+function picOf(id) { return `<svg class="pic" viewBox="0 0 66 66" aria-hidden="true">${PICS[id] || (/^plus/.test(id) ? PICS.brot_kaese : PICS.porridge)}</svg>`; }
 function euro(n) { return n.toFixed(2).replace(".", ",") + " €"; }
 function fmtInt(n) { return Math.round(n).toLocaleString("de-DE"); }
 
 function planTotals(state) {
   const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
-  SLOTS.forEach(slot => { const o = getOption(slot, state[slot.id].optionId); Object.keys(t).forEach(k => t[k] += o[k]); });
+  slotsFor(state).forEach(slot => { const o = getOption(slot, state[slot.id].optionId); Object.keys(t).forEach(k => t[k] += o[k]); });
   return t;
 }
 
@@ -1133,7 +1187,7 @@ function toggleMeal(slotId) {
   if (s[slotId].done) buzz(12);
   renderToday();
   justChecked = null;
-  if (s[slotId].done && SLOTS.every(x => s[x.id].done)) toast("Alle Mahlzeiten geschafft. Stark!");
+  if (s[slotId].done && slotsFor(s).every(x => s[x.id].done)) toast("Alle Mahlzeiten geschafft. Stark!");
 }
 
 function renderToday() {
@@ -1157,17 +1211,16 @@ function renderToday() {
   document.getElementById("cookText").textContent = info.nextChicken ? "375 g Nudeln und 300 g Hähnchen für 3 Tage" : "300 g Nudeln und die Linsen-Soße für 3 Tage";
 
   let doneCount = 0;
-  const planned = planTotals(state);
   const eaten = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
   const eat = o => Object.keys(eaten).forEach(k => eaten[k] += o[k] || 0);
 
-  SLOTS.forEach(slot => {
+  slotsFor(state).forEach(slot => {
     const option = getOption(slot, state[slot.id].optionId);
     const isDone = !!state[slot.id].done;
     const isOpen = !!expanded[slot.id];
     if (isDone) { doneCount++; eat(option); }
 
-    const others = POOLS[slot.pool].filter(o => o.id !== option.id);
+    const others = slot === PLUS_SLOT ? [] : POOLS[slot.pool].filter(o => o.id !== option.id);
     const ings = option.ingredients.map(ing => {
       const p = pantryByKey[ing.pantryKey];
       const tag = !p ? "" : p.qty <= p.low ? `<span class="tag low">knapp</span>` : `<span class="tag">da</span>`;
@@ -1206,14 +1259,14 @@ function renderToday() {
   });
 
   document.getElementById("dayCost").hidden = legacy;
-  document.getElementById("dayCost").textContent = `Dein Essen kostet an diesem Tag ungefähr ${euro(SLOTS.reduce((sum, slot) => sum + getOption(slot, state[slot.id].optionId).cost, 0))}`;
+  document.getElementById("dayCost").textContent = `Dein Essen kostet an diesem Tag ungefähr ${euro(slotsFor(state).reduce((sum, slot) => sum + getOption(slot, state[slot.id].optionId).cost, 0))}`;
 
   state.extras.forEach(eat);
   renderExtras(state.extras);
   if (legacy) { const e = loadDayLog()[viewDay]; eaten.kcal = e.kcal; eaten.protein = e.protein; }
 
   const goals = loadGoals();
-  const goalKcal = goalFor(goals, "kcal", planned.kcal);
+  const goalKcal = dayGoal(goals, "kcal", state);
   const rest = Math.round(goalKcal - eaten.kcal);
   document.getElementById("val-kcal").textContent = fmtInt(eaten.kcal);
   document.getElementById("val-goal").textContent = fmtInt(goalKcal);
@@ -1224,13 +1277,14 @@ function renderToday() {
   const ring = document.getElementById("ringFill");
   ring.style.strokeDashoffset = 100 - pct * 100;
   ring.style.opacity = pct > 0 ? 1 : 0;
-  ["protein", "carbs", "fat"].forEach(k => setMacroBar(k, legacy && k !== "protein" ? null : eaten[k], goalFor(goals, k, planned[k])));
+  ["protein", "carbs", "fat"].forEach(k => setMacroBar(k, legacy && k !== "protein" ? null : eaten[k], dayGoal(goals, k, state)));
 
   renderWater(state.water, goalFor(goals, "water", 8));
   renderRecent();
   if (hasState) updateDayLog({ kcal: Math.round(eaten.kcal), protein: Math.round(eaten.protein), meals: doneCount });
   renderDate();
   renderDayStrip(goalKcal);
+  renderBuild();
   document.getElementById("streakTop").textContent = computeStreak(loadDayLog(), trainedDates());
 }
 
@@ -1900,6 +1954,11 @@ function loadGoals() {
   return (g && typeof g === "object" && !Array.isArray(g)) ? g : {};
 }
 function saveGoals(g) { writeJSON(LS_GOALS, g); }
+// Eigenes Ziel plus Extra-Portion, ohne eigenes Ziel die Summe des Tagesplans
+function dayGoal(goals, key, state) {
+  if (!(goals[key] > 0)) return planTotals(state)[key];
+  return goals[key] + (state.plus ? getOption(PLUS_SLOT, state.plus.optionId)[key] : 0);
+}
 function goalFor(goals, key, fallback) { return goals[key] > 0 ? goals[key] : fallback; }
 
 function getWater() {
@@ -1979,7 +2038,7 @@ function renderWeek() {
   const log = loadDayLog();
   const trained = trainedDates();
   const grid = document.getElementById("weekGrid");
-  const goal = goalFor(loadGoals(), "kcal", planTotals(loadDayState()).kcal);
+  const goal = dayGoal(loadGoals(), "kcal", loadDayState());
   let kcalSum = 0, proteinSum = 0, logged = 0, workouts = 0;
   const days = [6, 5, 4, 3, 2, 1, 0].map(i => {
     const iso = daysAgoISO(i), e = log[iso];
@@ -2013,6 +2072,7 @@ function addWeight(kg) {
   list.sort((a, b) => a.date.localeCompare(b.date));
   writeJSON(LS_WEIGHT, list);
   renderWeight();
+  renderBuild();
 }
 function averageIn(list, fromISO, toISO) {
   const inRange = list.filter(e => e.date >= fromISO && e.date <= toISO);
@@ -2049,6 +2109,111 @@ function renderWeight() {
     <text x="${lx}" y="${ly - 13}" text-anchor="end" style="fill:var(--ink);font-weight:800;font-size:15px">${fmtKg(pts[pts.length - 1].kg)}</text>
     <text x="0" y="127">${formatDate(pts[0].date)}</text><text x="${W}" y="127" text-anchor="end">${formatDate(pts[pts.length - 1].date)}</text>`;
 }
+
+/* ---- Aufbau: Kalorien nach Gewicht anpassen ----
+   Aus den Wiegungen der letzten 4 Wochen wird per Ausgleichsgerade die Zunahme
+   pro Woche bestimmt. Ziel sind 0,15 bis 0,4 kg. Darunter schlägt die App die
+   nächste Stufe der Extra-Portion vor, aber nur, wenn der Plan auch gegessen
+   wurde. Nach jeder Änderung zählen nur noch Wiegungen ab diesem Tag. */
+
+const BUILD_MIN = 0.15, BUILD_MAX = 0.4, BUILD_TOP = 3;
+function loadBuild() {
+  const b = readJSON(LS_BUILD, null) || {};
+  return { level: [1, 2, 3].includes(b.level) ? b.level : 0, since: b.since || "", snooze: b.snooze || "" };
+}
+function setBuildLevel(level) {
+  const before = loadBuild();
+  writeJSON(LS_BUILD, { level, since: todayISO(), snooze: "" });
+  renderToday();
+  if (document.getElementById("view-more").classList.contains("active")) renderMore();
+  toast(level > before.level ? "Extra-Portion steht im Plan" : "Extra-Portion angepasst", () => {
+    writeJSON(LS_BUILD, before); renderToday(); renderMore();
+  });
+}
+function validWeight(kg) {
+  if (kg !== null && kg >= 30 && kg <= 250) return true;
+  toast("Gib dein Gewicht in kg ein, zum Beispiel 62,5");
+  return false;
+}
+
+// Zunahme in kg pro Woche, null bei zu wenig Daten
+function weightRate(list) {
+  if (list.length < 4) return null;
+  const xs = list.map(e => daysBetween(list[0].date, e.date)), ys = list.map(e => e.kg);
+  if (xs[xs.length - 1] < 10) return null;
+  const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+  const top = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0), bottom = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  return top / bottom * 7;
+}
+
+function buildStatus() {
+  const b = loadBuild();
+  const from = b.since > daysAgoISO(27) ? b.since : daysAgoISO(27);
+  const list = loadWeight().filter(e => e.date >= from);
+  const rate = weightRate(list);
+  if (rate === null) {
+    const needN = Math.max(0, 4 - list.length);
+    const days = list.length ? Math.max(0, 10 - daysBetween(list[0].date, todayISO())) : 10;
+    return { kind: "wait", rate, text: `Wieg dich etwa 3-mal pro Woche, morgens vor dem Essen. ${days > 0
+      ? `In ${days} ${days === 1 ? "Tag" : "Tagen"} kann ich dir sagen, ob du genug isst.`
+      : `Es ${needN > 1 ? `fehlen noch ${needN} Wiegungen` : "fehlt noch eine Wiegung"}.`}` };
+  }
+  if (rate > BUILD_MAX) return b.level
+    ? { kind: "less", rate, text: "Du nimmst schneller zu als nötig, dabei kommt vor allem Fett dazu. Eine Stufe weniger reicht." }
+    : { kind: "fast", rate, text: "Du nimmst schneller zu als nötig. Lass den Snack an zwei, drei Tagen pro Woche weg." };
+  if (rate >= BUILD_MIN) return { kind: "ok", rate, text: "Genau richtig. Iss so weiter." };
+
+  // Zu langsam: liegt es am Plan oder daran, dass er nicht gegessen wurde?
+  const log = loadDayLog();
+  const eaten = [];
+  for (let i = 1; i <= 14; i++) { const e = log[daysAgoISO(i)]; if (e && e.meals > 0 && daysAgoISO(i) >= from) eaten.push(e.kcal); }
+  const goal = dayGoal(loadGoals(), "kcal", viewDay ? defaultDayState() : loadDayState());
+  const avg = eaten.reduce((a, k) => a + k, 0) / (eaten.length || 1);
+  if (eaten.length >= 5 && avg < goal * 0.9) return { kind: "eat", rate,
+    text: `Du nimmst zu langsam zu, isst aber im Schnitt nur ${fmtInt(avg)} von ${fmtInt(goal)} kcal. Schaff erst den ganzen Plan, dann schauen wir weiter.` };
+  if (b.level >= BUILD_TOP) return { kind: "top", rate,
+    text: "Du nimmst trotz größter Extra-Portion kaum zu. Prüf, ob du wirklich alles isst. Wenn ja, frag mal beim Arzt nach." };
+  const next = POOLS.plus[b.level], now = b.level ? POOLS.plus[b.level - 1].kcal : 0;
+  return { kind: "more", rate, next, text: `Du nimmst zu langsam zu. Iss ${next.kcal - now} kcal mehr am Tag: ${next.title}, ca. ${euro(next.cost)}.` };
+}
+
+function fmtRate(r) { return (r < -0.005 ? "−" : "+") + Math.abs(r).toFixed(2).replace(".", ",") + " kg"; }
+
+function renderBuild() {
+  const st = buildStatus(), b = loadBuild();
+  const act = st.kind === "more" ? "Extra-Portion einplanen" : st.kind === "less" ? "Eine Stufe weniger" : "";
+  const go = () => setBuildLevel(b.level + (st.kind === "more" ? 1 : -1));
+
+  // Hinweis auf der Startseite: Vorschlag, sonst Erinnerung ans Wiegen
+  const tip = document.getElementById("buildTip"), ask = document.getElementById("weighCard");
+  const showTip = !viewDay && !!act && !(b.snooze > todayISO());
+  tip.hidden = !showTip;
+  document.getElementById("buildTipText").textContent = st.text;
+  document.getElementById("buildGo").textContent = act;
+  document.getElementById("buildGo").onclick = go;
+  const w = loadWeight(), last = w.length ? w[w.length - 1].date : "";
+  ask.hidden = !!viewDay || showTip || last > daysAgoISO(3);
+
+  // Karte im Fortschritt
+  document.getElementById("buildRate").textContent = st.rate === null ? "Noch zu wenig Daten" : fmtRate(st.rate) + " pro Woche";
+  document.getElementById("buildText").textContent = st.text;
+  const scale = document.getElementById("buildScale");
+  scale.hidden = st.rate === null;
+  const pos = v => (Math.min(0.7, Math.max(-0.3, v)) + 0.3) * 100;
+  if (st.rate !== null) scale.innerHTML = `<div><i style="left:${pos(BUILD_MIN)}%;width:${pos(BUILD_MAX) - pos(BUILD_MIN)}%"></i><b style="left:${pos(st.rate).toFixed(1)}%"></b></div><p class="small">Grün ist dein Ziel: 0,15 bis 0,4 kg pro Woche</p>`;
+  const btn = document.getElementById("buildMore");
+  btn.hidden = !act; btn.textContent = act; btn.onclick = go;
+  const down = document.getElementById("buildDown");
+  down.hidden = !b.level || st.kind === "less";
+  down.onclick = () => setBuildLevel(b.level - 1);
+  document.getElementById("buildLevel").textContent = b.level ? `Extra-Portion Stufe ${b.level} von ${BUILD_TOP}: ${POOLS.plus[b.level - 1].title}` : "";
+}
+
+document.getElementById("buildLater").addEventListener("click", () => {
+  writeJSON(LS_BUILD, { ...loadBuild(), snooze: daysAgoISO(-7) });
+  renderBuild();
+  toast("Ich erinnere dich in einer Woche");
+});
 
 /* ---- Körpermaße ---- */
 
@@ -2288,6 +2453,7 @@ function renderVolume() {
 
 function renderMore() {
   renderWeek();
+  renderBuild();
   renderWeight();
   renderMeasurements();
   renderHeatmap();
@@ -2592,11 +2758,20 @@ document.getElementById("measAddBtn").addEventListener("click", () => {
 function submitWeight() {
   const input = document.getElementById("weightInput");
   const kg = num(input.value);
-  if (kg === null || kg <= 0) return;
+  if (!validWeight(kg)) return;
   addWeight(Math.round(kg * 10) / 10);
   input.value = "";
 }
 document.getElementById("weightAddBtn").addEventListener("click", submitWeight);
+function submitWeigh() {
+  const input = document.getElementById("weighInput"), kg = num(input.value);
+  if (!validWeight(kg)) return;
+  input.value = "";
+  addWeight(Math.round(kg * 10) / 10);
+  toast(`${fmtKg(kg)} eingetragen`);
+}
+document.getElementById("weighBtn").addEventListener("click", submitWeigh);
+document.getElementById("weighInput").addEventListener("keydown", e => { if (e.key === "Enter") submitWeigh(); });
 document.getElementById("weightInput").addEventListener("keydown", e => { if (e.key === "Enter") submitWeight(); });
 
 /* Eine Datei im Download-Ordner überlebt den Verlust des Geräts nicht –
