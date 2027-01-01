@@ -4,7 +4,7 @@ Persönlicher Meal-Prep- und Trainings-Tracker als installierbare Web-App (PWA).
 
 ## Zweck
 
-Günstiger Essensplan, der jeden Tag gleich ist (Porridge mit Whey, Mandelmus und Beeren, kleiner Shake, Nudel-Bowl mit Hähnchen oder Linsen-Bolognese, Spiegeleier auf Brot, Käsebrot) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
+Günstiger Essensplan mit wenig Kochaufwand (Porridge mit Whey, Mandelmus und Beeren, kleiner Shake, Nudeln mit Hähnchen oder Hackbällchen, abends etwas aus dem Airfryer, Käsebrot) mit täglicher Abhak-Funktion, Makro-Tracking (Kcal/Protein/Carbs/Fett), frei hinzufügbaren Extras mit automatischer Nährwert-Suche, einem Vorrats-System (Pantry), einer automatisch generierten Einkaufsliste und einem 4er-Split (Oberkörper A/B, Unterkörper A/B im Wechsel) mit Satz-Tracking und Verlauf.
 
 ## Tech-Stack
 
@@ -21,7 +21,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 ## Datenmodell (in `index.html`, im `<script>`-Teil)
 
 - `POOLS` – fünf Kategorien (`fruehstueck`, `shake_am`, `mittag`, `abend`, `shake_pm`), jeweils aus `id`, `title`, `short`, `kcal`, `protein`, `carbs`, `fat`, `ingredients[]` (inkl. `pantryKey` zur Verknüpfung mit dem Vorrat) und `steps[]`. Dazu `cost`, die groben Zutatenkosten in Euro. Gibt es mehrere Optionen, erscheint im Rezept "Andere Variante nehmen".
-- `bowlInfo()` – Mittags-Rotation: ab `BOWL_START` (Di 1.12.2026) immer 3 Tage Hähnchen, dann 3 Tage Linsen. Wählt die heutige Bowl automatisch vor und steuert die Hinweiskarte "Heute Abend kochen".
+- `bowlInfo()` – Mittags-Rotation: ab `BOWL_START` (Di 1.12.2026) immer 3 Tage Hähnchen, dann 3 Tage Hackbällchen. Wählt Mittag- und Abendessen (Tag 1 Eier, Tag 2 Fischstäbchen, Tag 3 Hähnchen) automatisch vor und steuert die Hinweiskarten "Heute Abend auftauen" und "Heute Abend Boxen machen".
 - `SLOTS` – 5 feste Tages-Slots (Morgens, Shake, Mittag, Abend, Snack), jeder verweist auf einen Pool. `defaultOptionFor()` liefert die Standard-Option, ein gespeicherter Tagesstand mit unbekannter Option wird darauf zurückgesetzt.
 - `DEFAULT_PANTRY` – Startliste mit den 18 Zutaten des Plans, **alle mit Menge 0**, Name mit Wochenmenge (z. B. "Eier (21/Woche)"). Wird nur angelegt, wenn noch nie ein Vorrat gespeichert wurde. Einträge haben `key`, `name`, `unit`, `qty`, `low` (Schwellenwert für "wird knapp").
 - `pantryKeyFor(name, existing)` leitet den `key` aus dem eingegebenen Namen ab (kleingeschrieben, Umlaute transliteriert, Sonderzeichen raus): "Hähnchen" → `haehnchen`. Genau diese Slugs stehen als `pantryKey` an den Zutaten in `POOLS`, dadurch greift die "vorhanden"/"wenig da"-Anzeige in den Rezepten, sobald du die Zutat unter ihrem normalen Namen anlegst. Zutaten ohne passenden Vorratseintrag zeigen einfach kein Label.
@@ -35,7 +35,7 @@ Der Fitness Tracker lebt vollständig im Repo `77toast/fitness` und ist unter `7
 | `fitnesstracker_workout_<YYYY-MM-DD>` | welcher Trainingstag heute gewählt ist | täglich (`cleanupOldDayKeys`) |
 | `fitnesstracker_history` | `{ übungsId: [ { date, sets: [{kg, reps, rpe?}] } ] }` – gesamte Trainingshistorie, `rpe` optional | nie |
 | `mealtracker_pantry_v3` | dauerhafter Vorrat (startet als Checkliste mit Menge 0) | nie |
-| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0, v6 stellt den Vorrat auf den Budget-Aufbauplan um (Mengen bleiben) | einmalig |
+| `fitnesstracker_plan_version` | Planversion für einmalige Migrationen: v3 verwirft alte Tagesziele und abgehakte Listeneinträge, v4 setzt "knapp ab" bei langlebigen Zutaten (Öl, Gewürze, Whey, Erdnussbutter, TK-Hähnchen) auf 0, v7 stellt den Vorrat auf den Airfryer-Plan um (Mengen bleiben) | einmalig |
 | `mealtracker_shop_manual` | manuell hinzugefügte Einkaufslisten-Einträge als `{id, name}` | nie |
 | `mealtracker_shop_checked` | abgehakte Einkaufslisten-Einträge | nie |
 | `mealtracker_expanded` / `mealtracker_switchopen` | UI-State (offene Rezepte/Auswahl-Panels) | nie |
@@ -67,10 +67,10 @@ Navigation unten mit vier Bereichen (`today`, `workout`, `shop`, `more`, jeweils
 ## Aktueller Funktionsumfang
 
 **Heute**
-- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (Budget-Aufbauplan für 60 kg: **ca. 2750 kcal · 154-166g Protein · 329-344g Carbs · 76g Fett, grob 5,25-5,80 € am Tag**)
+- Kalorienring mit Rest, gegessen und Ziel, dazu Balken für Protein, Carbs und Fett. Verglichen wird mit den eigenen Zielen, sonst mit der Summe des Tagesplans (Budget-Aufbauplan für 60 kg: **ca. 2700-2755 kcal · 151-177g Protein, grob 5,40-6,30 € am Tag**)
 - Wochenleiste: die letzten 7 Tage mit Kalorienring. Antippen öffnet den Tag zum Anschauen und Nachtragen. Von Tagen vor dieser Funktion gibt es nur die Summe aus dem Tageslog
-- Fünf Essenszeiten, jeden Tag gleich: Porridge, kleiner Whey-Shake, Nudel-Bowl mit Hähnchen oder Linsen-Bolognese (je 3 Tage im Wechsel), Spiegeleier auf Brot, Käsebrot mit Banane. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
-- Hinweiskarte "Heute Abend kochen" am letzten Tag eines Bowl-Blocks
+- Fünf Essenszeiten: Porridge, kleiner Whey-Shake, Nudeln mit Hähnchen oder Hackbällchen (je 3 Tage im Wechsel), abends im Wechsel Eier auf Brot, Fischstäbchen oder Hähnchen mit Kartoffelecken aus dem Airfryer, Käsebrot mit Banane. Häkchen rechts = gegessen, Antippen der Karte = Rezept mit Vorratsanzeige
+- Hinweiskarte "Heute Abend auftauen" am zweiten und "Heute Abend Boxen machen" am letzten Tag eines Blocks
 - Wasser: Gläser à 250ml antippen
 - **Extras** über den Plus-Knopf: Suche bei Open Food Facts, Barcode-Scan (nur wo der Browser `BarcodeDetector` kann), eigene Eingabe, Schnellauswahl der letzten 10
 
